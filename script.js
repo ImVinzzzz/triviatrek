@@ -429,9 +429,9 @@ function openQuestion(cat, q) {
   const popupEl = header.parentElement;
   popupEl.classList.remove('blind-correct-popup', 'blind-wrong-popup');
 
-  $('q-category-label').textContent = cat.name;
-  
   const categoryType = getCategoryType(cat);
+  // Per i Personal Topic l'etichetta mostra l'argomento (subtitle), non il nome del concorrente
+  $('q-category-label').textContent = (categoryType === 'personal' && cat.subtitle) ? cat.subtitle : cat.name;
   const isBlind = categoryType === "blind";
   const isPersonalTopic = categoryType === "personal";
   const idx = cat.questions.indexOf(q);
@@ -898,13 +898,16 @@ function renderPhase2Card(animate) {
   const g = cat.gradient || ['#8a6d00', '#3d3000'];
   card.style.background = `linear-gradient(135deg, ${g[0]}, ${g[1]})`;
 
+  // Sulla card si mostra l'argomento (subtitle), non il nome del concorrente (name).
+  // Se il subtitle manca si ripiega sul nome.
   const subtitle = cat.subtitle ? `<div class="topic-card-subtitle">${escHtml(cat.subtitle)}</div>` : '';
+  const title = cat.subtitle ? '' : `<div class="topic-card-title">${escHtml(cat.name)}</div>`;
   card.innerHTML = `
     <div class="topic-card-top">
       <div class="topic-card-photo"></div>
       <div class="topic-card-heading">
         <div class="topic-card-kicker">PERSONAL TOPIC &bull; ${state.phase2Pos + 1}/${state.phase2Queue.length}</div>
-        <div class="topic-card-title">${escHtml(cat.name)}</div>
+        ${title}
         ${subtitle}
       </div>
     </div>
