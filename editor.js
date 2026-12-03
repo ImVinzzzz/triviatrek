@@ -68,22 +68,11 @@ const CATEGORY_PALETTE = [
   { label: "Verde Romulus", cats: "Romulus",                      gradient: ["#006432", "#009646"] },
   { label: "Magenta",       cats: "Qo'nos",                       gradient: ["#803c64", "#b44b82"] },
   { label: "Ambra",         cats: "Bajor",                        gradient: ["#8c4b14", "#c87828"] },
-  { label: "Teal scuro",    cats: "Il Dominio / Navi spaziali",   gradient: ["#008080", "#005f5f"] },
-  { label: "Grigio-verde",  cats: "Riskio!",                      gradient: ["#374137", "#647d6e"] },
-  { label: "Giallo oro",    cats: "Armi",                         gradient: ["#ffff00", "#fdc708"] },
-  { label: "Giallo",        cats: "Afrodite - Top Secret",        gradient: ["#000000", "#ffff00"] },
-  { label: "Giallo limone", cats: "Cultura generale 2",           gradient: ["#bbcd60", "#f2e01c"] },
-  { label: "Rosa",          cats: "Cultura generale",             gradient: ["#a8e5ff", "#fe58f9"] },
-  { label: "Rosso Q",       cats: "Q-Continuum",                  gradient: ["#720303", "#ff0026"] },
-  { label: "Blu elettrico", cats: "Il Trappolone 1",              gradient: ["#0e0458", "#0008ff"] },
-  { label: "Bordeaux",      cats: "Il Trappolone 2",              gradient: ["#ff0026", "#61000f"] },
-  { label: "Rosso fuoco",   cats: "Mirror Mirror",                gradient: ["#806f00", "#fe4120"] },
-  { label: "Bronzo",        cats: "Afrodite - Hot",               gradient: ["#ff0000", "#bf6500"] },
-  { label: "Crema",         cats: "Afrodite - Gossip",            gradient: ["#58301d", "#f1e1c1"] }
+  { label: "Grigio-verde",  cats: "Riskio!",                      gradient: ["#374137", "#647d6e"] }
 ];
 CATEGORY_PALETTE.forEach(p => { p.color = p.gradient[1]; });
 
-const DEFAULT_CAT_COLOR = "#005f5f";
+const DEFAULT_CAT_COLOR = "#008080";
 
 function normHex(c) {
   c = String(c || "").trim().toLowerCase();
@@ -486,7 +475,7 @@ function buildTabs() {
       name: "NUOVA MATERIA",
       icon: null,
       color: DEFAULT_CAT_COLOR,
-      gradient: ["#008080", "#005f5f"],
+      gradient: ["#286e64", "#008080"],
       isRiskio: false,
       type: "normal",
       isNew: true,
