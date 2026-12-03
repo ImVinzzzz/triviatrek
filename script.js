@@ -185,6 +185,29 @@ function populateMissionSelect() {
    non parte, o l'argomento non viene giocato). */
 const missionCache = {};
 let hintToken = 0;
+let hintTopics = []; // Personal Topic della missione selezionata (per il pulsante di compilazione)
+
+/* Nome del concorrente corrispondente a un Personal Topic: il titolo senza l'eventuale prefisso "TOPIC:" */
+function topicPlayerName(title) {
+  return String(title || '').replace(/^\s*(PERSONAL\s+)?TOPIC\s*[:\-–—]?\s*/i, '').trim().toUpperCase();
+}
+
+/* Pulsante "USA I NOMI DEI TOPIC": imposta numero di partecipanti e nominativi
+   in base ai Personal Topic della missione scelta (massimo 6 concorrenti). */
+function fillNamesFromTopics() {
+  if (hintTopics.length === 0) return;
+  const names = hintTopics.map(c => topicPlayerName(c.name));
+  const count = Math.min(6, Math.max(2, names.length));
+  selectedCount = count;
+  document.querySelectorAll('.count-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.count) === count);
+  });
+  buildNameInputs(count);
+  document.querySelectorAll('.player-name-input').forEach((input, i) => {
+    if (names[i]) input.value = names[i];
+  });
+  updatePhase2Hint();
+}
 
 function loadMissionData(file) {
   if (!missionCache[file]) {
@@ -200,7 +223,7 @@ async function updatePhase2Hint() {
   const select = $('mission-select');
   if (!box) return;
   const token = ++hintToken;
-  const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
+  const hide = () => { hintTopics = []; box.classList.add('hidden'); box.innerHTML = ''; };
   if (!select || !select.value) return hide();
 
   let data;
@@ -213,6 +236,7 @@ async function updatePhase2Hint() {
 
   const cats = ((data && data.categories) || []).filter(c => getCategoryType(c) === 'personal');
   if (cats.length === 0) return hide();
+  hintTopics = cats;
 
   const names = Array.from(document.querySelectorAll('.player-name-input'))
     .map((input, i) => input.value.trim().toUpperCase() || defaultPlayerName(i));
@@ -228,7 +252,8 @@ async function updatePhase2Hint() {
     const sub = cat.subtitle ? ` <small>(${escHtml(cat.subtitle)})</small>` : '';
     return `<div class="p2h-row ${owner ? 'ok' : 'ko'}">
       <span class="p2h-topic">${escHtml(cat.name)}${sub}</span>
-      <span class="p2h-status">${owner ? '&#10003; ' + escHtml(owner) : '&#10007; nessun concorrente'}</span>
+      <span class="p2h-owner">${owner ? escHtml(owner) : 'nessun concorrente'}</span>
+      <span class="p2h-mark">${owner ? '&#10003;' : '&#10007;'}</span>
     </div>`;
   }).join('');
 
@@ -245,7 +270,13 @@ async function updatePhase2Hint() {
   }
 
   box.innerHTML = `
-    <div class="p2h-title"><i class="fa-solid fa-user-astronaut"></i> FASE II &bull; PERSONAL TOPIC</div>
+    <div class="p2h-head">
+      <div class="p2h-title"><i class="fa-solid fa-user-astronaut"></i> FASE II &bull; PERSONAL TOPIC</div>
+      <button type="button" id="p2h-fill-btn" class="p2h-fill-btn"
+        title="Imposta i nominativi con i nomi dei Personal Topic (massimo 6 concorrenti)">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> USA I NOMI DEI TOPIC
+      </button>
+    </div>
     ${rows}
     <div class="p2h-msg ${cls}">${msg}</div>`;
   box.classList.remove('hidden');
@@ -259,6 +290,12 @@ function openPlayerSetup() {
 
   const missionSelect = $('mission-select');
   if (missionSelect) missionSelect.addEventListener('change', updatePhase2Hint);
+
+  // Il riquadro viene ridisegnato a ogni modifica: il clic sul pulsante è delegato al contenitore
+  const hintBox = $('phase2-setup-hint');
+  if (hintBox) hintBox.addEventListener('click', e => {
+    if (e.target.closest('#p2h-fill-btn')) fillNamesFromTopics();
+  });
 
   // Count buttons
   document.querySelectorAll('.count-btn').forEach(btn => {

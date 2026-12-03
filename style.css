@@ -494,25 +494,52 @@ body::after {
   letter-spacing: 1px;
 }
 .phase2-setup-hint.hidden { display: none; }
+.p2h-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
 .p2h-title {
   color: var(--lilac);
   font-size: 0.95rem;
   letter-spacing: 2px;
-  margin-bottom: 8px;
 }
+.p2h-fill-btn {
+  background: transparent;
+  border: 1px solid var(--lilac);
+  border-radius: 999px;
+  padding: 5px 12px;
+  color: var(--lilac);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.p2h-fill-btn:hover,
+.p2h-fill-btn:focus-visible {
+  background: var(--lilac);
+  color: var(--black);
+  outline: none;
+}
+/* Argomento | concorrente | segno ✓/✗ in una colonna fissa a destra, così i segni sono allineati */
 .p2h-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1.6em;
   align-items: baseline;
-  gap: 12px;
+  column-gap: 12px;
   padding: 3px 0;
   font-size: 0.95rem;
   text-transform: uppercase;
 }
 .p2h-topic small { color: var(--text-dim); text-transform: none; letter-spacing: 0.5px; }
-.p2h-row.ok .p2h-status { color: var(--green); }
-.p2h-row.ko .p2h-status { color: var(--wrong); }
-.p2h-status { white-space: nowrap; }
+.p2h-owner { white-space: nowrap; text-align: right; }
+.p2h-mark { text-align: center; font-weight: 700; }
+.p2h-row.ok .p2h-owner, .p2h-row.ok .p2h-mark { color: var(--green); }
+.p2h-row.ko .p2h-owner, .p2h-row.ko .p2h-mark { color: var(--wrong); }
 .p2h-msg {
   margin-top: 8px;
   padding-top: 8px;
