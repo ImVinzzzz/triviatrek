@@ -52,7 +52,7 @@ Al 27 novembre 2026 è un prodotto giocabile con editor integrato, Fase II dei P
 | `data/giuliano.json` | missione più completa, 16 categorie e 48 domande |
 | `data/afrodite-2.json` | missione USS Afrodite, 12 categorie e 35 domande |
 | `data/giuliano2.json` | missione «Giuliano 2 - la Vendemmia», 18 categorie e 54 domande |
-| `data/topic1.json` | missione corrente (sessione di novembre 2026): 14 categorie e 47 domande, nel menu come «Demo Topic» |
+| `data/topic1.json` | missione corrente (sessione di novembre 2026): 14 categorie e 47 domande, nel menu come «Topic1 - Novembre 2026» |
 | `img/` | logo, logo Fase II (`fase2-logo.svg`), trofeo della schermata finale (`trofeo.png`), favicon |
 | `img_quiz/icone/` | tutte le icone delle materie, condivise tra i quiz |
 | `img_quiz/<quiz>/` | solo le immagini delle domande del singolo quiz (per `topic1.json`: `img_quiz/topic1/`, 3 immagini locali) |
@@ -66,12 +66,12 @@ Al 27 novembre 2026 è un prodotto giocabile con editor integrato, Fase II dei P
 | `data/giuliano.json` | 16 | 48 | 14 normali, 2 blind | la più completa e strutturata |
 | `data/afrodite-2.json` | 12 | 35 | 8 normali, 4 riskio | missione utilizzabile, con 1 categoria da 2 domande |
 | `data/giuliano2.json` | 18 | 54 | 16 normali, 2 blind | missione completa, elencata nel menu |
-| `data/topic1.json` | 14 | 47 | 9 normali, 5 personal | missione corrente, nel menu come «Demo Topic» (dettagli nella sezione 16) |
+| `data/topic1.json` | 14 | 47 | 9 normali, 5 personal | missione corrente, nel menu come «Topic1 - Novembre 2026» (dettagli nella sezione 16) |
 
 ### Incoerenze dati da tenere presenti
 
 1. *Risolto*: `giuliano2.json` ora esiste e la voce `Giuliano 2 - la Vendemmia` di `missions.js` si carica.
-2. La voce visualizzata `Afrotite 2` contiene un refuso; il file corretto è `afrodite-2.json`.
+2. La voce visualizzata `Afrotite 2` conteneva un refuso; il file corretto è `afrodite-2.json`. *Risolto il 3 dicembre 2026* (sezione 17).
 3. `quiz.json` non valorizza `title` e `imagePrefix` e contiene testo dimostrativo come `Domanda 1?`, `Risposta A`, eccetera. Anche `afrodite-2.json` non valorizza `title` e `imagePrefix`.
 4. `afrodite-2.json` e `quiz.json` usano in più punti il formato precedente basato su `isRiskio`; `script.js` lo supporta, mentre i JSON più recenti usano `type`.
 5. *Risolto* per gli asset locali: `img_quiz/topic1/` contiene le 3 immagini usate da `topic1.json` e tutti i riferimenti locali di tutti i JSON puntano a file esistenti (controllo del 27 novembre 2026). Restano esterne le foto dei 5 Personal Topic, che puntano al sito `ussafrodite.vercel.app`: se il sito non è raggiungibile non compaiono.
@@ -147,9 +147,9 @@ Verifiche del 27 novembre 2026:
 
 ### Aperti al 27 novembre 2026
 
-11. **Prove a schermo** con una partita vera (idealmente con `topic1.json`, Fase I e Fase II, anche da telefono): Jolly, popup verde/rosso dei Personal Topic, bonus perfetto, nuova regola dei punteggi di Fase II, trofeo e data stellare nella schermata finale.
+11. *Provato dall'utente il 3 dicembre 2026*: partita completa con `topic1.json`, nessun problema segnalato. Restano da provare, se serve, la partita con 6 giocatori e da telefono. Elenco originale: **prove a schermo** con una partita vera (idealmente con `topic1.json`, Fase I e Fase II, anche da telefono): Jolly, popup verde/rosso dei Personal Topic, bonus perfetto, nuova regola dei punteggi di Fase II, trofeo e data stellare nella schermata finale.
 12. **Git e pubblicazione**: la cartella locale non è sotto Git. Collegarla al repository GitHub `triviatrek` (con GitHub Desktop) e fare il push per aggiornare Vercel.
-13. **Refuso in `missions.js`**: la voce `Afrotite 2` va corretta in `Afrodite 2`; valutare anche un nome più parlante per `Demo Topic`.
+13. *Risolto il 3 dicembre 2026*: **refuso in `missions.js`** corretto in `Afrodite 2`; la missione corrente ora si chiama «Topic1 - Novembre 2026» ed è la prima del menu (sezione 17).
 14. **Foto dei Personal Topic su URL esterni** (`ussafrodite.vercel.app`): valutare di copiarle in locale per non dipendere dall'altro sito.
 15. **Editor**: nessun controllo che impedisca punteggi duplicati nella stessa materia (il gioco riconosce le domande dal punteggio).
 
@@ -271,3 +271,19 @@ Il punto di partenza più sicuro per la prossima chat, al 27 novembre 2026, è c
 - I percorsi delle immagini dentro i JSON (`/img_quiz/...` o `img_quiz/...`) non cambiano: vengono risolti rispetto alla pagina, non al JSON. Il punto 6 della sezione 8 (percorsi misti) resta aperto.
 - Controllato: tutti e cinque i JSON si parsano; nessun altro riferimento ai JSON nel codice. Non provato in una partita nel browser.
 - Per aggiungere una missione: salvare il JSON in `data/` e aggiungere la voce `data/<nome>.json` in `missions.js`.
+
+## 17. Aggiornamento del 3 dicembre 2026 (sera)
+
+### Analisi del progetto
+Analisi completa di codice, dati e asset: la logica di punteggio di `script.js` risulta coerente con le regole; i punti da migliorare riguardano soprattutto dati, asset e robustezza. Le 18 criticità emerse (con soluzione suggerita) sono nella chat; qui sono registrate quelle eseguite e quelle ancora aperte.
+
+### Eseguito
+- **Immagine mancante** (`script.js`, `openQuestion()`): se l'immagine della domanda (`#q-image`) o l'icona nel popup (`#q-category-icon`) non si carica, l'elemento viene nascosto (`onerror`). I JSON già giocati restano come archivio: i link esterni rotti non sono più un problema visivo.
+- **Menu missioni** (`missions.js`): la missione corrente `topic1.json` è la prima e quindi preselezionata, rinominata «Topic1 - Novembre 2026»; corretto il refuso in «Afrodite 2»; la demo `quiz.json` è in fondo come «Generico (demo)» (il file resta, perché è anche il default dell'editor e il ripiego di `startGame()`).
+- **Anteprima Fase II nel setup** (`index.html`, `script.js`, `style.css`): sotto la scelta della missione compare il riquadro `#phase2-setup-hint` con i Personal Topic della missione scelta e, per ciascuno, ✓ + nome del concorrente oppure ✗ «nessun concorrente». Messaggio finale: Fase II attiva con tutti gli argomenti abbinati, attiva con alcuni argomenti non giocati, oppure non attiva (i Personal Topic finiscono sul tabellone unico). Si aggiorna a ogni cambio di missione, numero di giocatori o nome digitato (`updatePhase2Hint()`, `loadMissionData()` con cache). L'abbinamento usa la stessa funzione del gioco (`matchTopics()`, estratta da `matchTopicOwners()`), quindi anteprima e partita non possono divergere.
+- **Popup di setup scorrevole** (`style.css`, `#popup-players .lcars-popup`): `max-height` e `overflow-y: auto`, così con 6 giocatori e l'anteprima il pulsante ENGAGE resta raggiungibile anche su schermi bassi o da telefono.
+- Verificato con browser di prova (Playwright): anteprima con nomi di default, abbinamento parziale e totale, missione senza Personal Topic (riquadro nascosto), immagine non raggiungibile nascosta, ENGAGE raggiungibile a 1366x650 e 390x780, nessun errore JavaScript.
+
+### Ancora aperto (dall'analisi del 3 dicembre 2026)
+- Immagini delle domande in hotlink (44 su 47 in `topic1.json`, tutte in `giuliano.json` e `giuliano2.json`): scelta consapevole, i JSON giocati sono solo archivio.
+- Salvataggio automatico della partita (una ricarica azzera tutto); mescolamento opzionale delle risposte (`giuliano.json`: A giusta in 47 domande su 48); duplicati e orfani in `img_quiz` (18 coppie identiche, 4,7 MB; 25 immagini e `breen.svg` non referenziate, 6 MB); formato JSON misto (`isRiskio`, percorsi assoluti/relativi); validazione editor (punti duplicati, id duplicati, opzioni vuote); Font Awesome e Google Fonts da CDN; protezione dal doppio clic su ENGAGE e controllo dei dati; collaudo con 6 giocatori e da telefono; Git/GitHub per pubblicare su Vercel; accessibilità, peso asset, rifiniture, password dell'editor nel README, nomi giocatori duplicati.

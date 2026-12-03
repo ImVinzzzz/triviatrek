@@ -78,7 +78,10 @@ python3 -m http.server 8080
 
 ### Aggiungere immagini alle domande
 Salva le immagini nella sottocartella del quiz, `img_quiz/<prefisso>/`, e inserisci il percorso nel campo "IMMAGINE" dell'editor
-(es: `img_quiz/afrodite2/picard.jpg`). Il campo è opzionale. Il prefisso si imposta nell'editor ("Prefisso Cartella Immagini Domande").
+(es: `img_quiz/afrodite2/picard.jpg`). Il campo è opzionale. Il prefisso si imposta nell'editor ("Prefisso Cartella Immagini Domande"). Se in partita un'immagine non si carica (file mancante o link esterno rotto) viene semplicemente nascosta e la domanda resta giocabile.
+
+### Menu missioni (`missions.js`)
+L'elenco `MISSIONS` in `missions.js` alimenta il menu della schermata iniziale; **la prima voce è quella preselezionata**, quindi conviene tenere in cima la missione da giocare. Ogni voce è `{ name, file }` con `file` = `data/<nome>.json`. Oggi: `Topic1 - Novembre 2026` (`topic1.json`), `Giuliano 2 - la Vendemmia`, `Giuliano`, `Afrodite 2` e, in fondo, `Generico (demo)` (`quiz.json`, domande segnaposto).
 
 ### Icone delle materie
 Tutte le icone di categoria stanno in **`img_quiz/icone/`**, con un nome parlante e univoco (`comando.svg`, `tattica.svg`, `afrodite.svg`, …). Più quiz possono usare la stessa icona: nel JSON il percorso è sempre
@@ -177,6 +180,8 @@ Se un quiz contiene almeno un Personal Topic la partita si svolge in due fasi:
 **Bonus perfetto (Fase II)**: il concorrente che risponde correttamente a **tutte e 4 le domande** della propria card guadagna **+500 punti extra**. Il bonus si somma ai punti delle singole risposte, viene assegnato subito dopo l'ultima risposta della card (con un messaggio a schermo che resta visibile circa 3 secondi prima di passare alla card successiva) ed è assegnato una sola volta per concorrente. Vale solo per i Personal Topic con esattamente 4 domande: con 2 o 3 domande non è previsto. Basta una sola risposta errata per perderlo.
 
 Implementazione: `script.js` conta le risposte corrette in Fase II nel campo `p2Correct` di ogni giocatore; al termine della card `onPhase2AnswerDone()` chiama `applyPhase2PerfectBonus()`. I valori sono nelle costanti `PHASE2_PERFECT_QUESTIONS` (4) e `PHASE2_PERFECT_BONUS` (500) in cima al file; lo stile del messaggio (`.phase2-bonus-toast`) è in `style.css`.
+
+**Anteprima nel setup**: nella finestra di imbarco, sotto la scelta della missione, compare il riquadro «FASE II • PERSONAL TOPIC» con l'elenco degli argomenti della missione e, per ciascuno, ✓ + nome del concorrente abbinato oppure ✗ «nessun concorrente». Il messaggio in fondo dice se la Fase II parte (con tutti gli argomenti o solo con alcuni) o se non parte perché nessun nome coincide. Si aggiorna mentre si scrivono i nomi; i nomi lasciati vuoti contano coi valori predefiniti (April, Pike, …), che non coincidono con nessun argomento.
 
 L'abbinamento è solo per nome: l'ordine degli argomenti nel JSON non conta. Gli argomenti che non corrispondono a nessun concorrente non vengono giocati (prima della partita conviene eliminare quelli dei concorrenti assenti). Se **nessun** titolo coincide con i nomi dei concorrenti (es. nomi lasciati vuoti), la Fase II non c'è e la partita si gioca in un'unica fase con tutte le categorie sul tabellone, Personal Topic compresi. Lo stesso vale per un quiz senza Personal Topic.
 

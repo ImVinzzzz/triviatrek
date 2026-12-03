@@ -476,6 +476,53 @@ body::after {
   color: var(--text);
 }
 
+/* Il popup di setup scorre se non sta nello schermo (6 giocatori + anteprima Fase II) */
+#popup-players .lcars-popup {
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+}
+
+/* Anteprima Fase II nel setup */
+.phase2-setup-hint {
+  margin: -6px 0 22px;
+  padding: 12px 14px;
+  border: 1px solid rgba(210,160,255,0.45);
+  border-left: 5px solid var(--lilac);
+  border-radius: 6px;
+  background: rgba(210,160,255,0.07);
+  font-family: var(--font-main);
+  letter-spacing: 1px;
+}
+.phase2-setup-hint.hidden { display: none; }
+.p2h-title {
+  color: var(--lilac);
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.p2h-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+}
+.p2h-topic small { color: var(--text-dim); text-transform: none; letter-spacing: 0.5px; }
+.p2h-row.ok .p2h-status { color: var(--green); }
+.p2h-row.ko .p2h-status { color: var(--wrong); }
+.p2h-status { white-space: nowrap; }
+.p2h-msg {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.p2h-msg.warn { color: var(--orange); }
+.p2h-msg.good { color: var(--green); }
+
 .name-inputs-container {
   display: flex;
   flex-direction: column;

@@ -180,10 +180,85 @@ function populateMissionSelect() {
   });
 }
 
+/* Anteprima Fase II nel setup: mostra i Personal Topic della missione scelta e
+   se il nome digitato da un concorrente coincide col titolo (altrimenti la Fase II
+   non parte, o l'argomento non viene giocato). */
+const missionCache = {};
+let hintToken = 0;
+
+function loadMissionData(file) {
+  if (!missionCache[file]) {
+    missionCache[file] = fetch(file)
+      .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .catch(err => { delete missionCache[file]; throw err; });
+  }
+  return missionCache[file];
+}
+
+async function updatePhase2Hint() {
+  const box = $('phase2-setup-hint');
+  const select = $('mission-select');
+  if (!box) return;
+  const token = ++hintToken;
+  const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
+  if (!select || !select.value) return hide();
+
+  let data;
+  try {
+    data = await loadMissionData(select.value);
+  } catch (e) {
+    return hide();
+  }
+  if (token !== hintToken) return; // nel frattempo è cambiata missione o nome
+
+  const cats = ((data && data.categories) || []).filter(c => getCategoryType(c) === 'personal');
+  if (cats.length === 0) return hide();
+
+  const names = Array.from(document.querySelectorAll('.player-name-input'))
+    .map((input, i) => input.value.trim().toUpperCase() || defaultPlayerName(i));
+  const owners = matchTopics(cats, names);
+  const ownerOf = cat => {
+    const idx = Object.keys(owners).find(k => owners[k] === cat);
+    return idx === undefined ? null : names[idx];
+  };
+  const matched = cats.filter(c => ownerOf(c) !== null).length;
+
+  const rows = cats.map(cat => {
+    const owner = ownerOf(cat);
+    const sub = cat.subtitle ? ` <small>(${escHtml(cat.subtitle)})</small>` : '';
+    return `<div class="p2h-row ${owner ? 'ok' : 'ko'}">
+      <span class="p2h-topic">${escHtml(cat.name)}${sub}</span>
+      <span class="p2h-status">${owner ? '&#10003; ' + escHtml(owner) : '&#10007; nessun concorrente'}</span>
+    </div>`;
+  }).join('');
+
+  let msg, cls;
+  if (matched === 0) {
+    msg = 'Nessun nome coincide: la Fase II non parte e i Personal Topic finiscono sul tabellone unico.';
+    cls = 'warn';
+  } else if (matched < cats.length) {
+    msg = 'Fase II attiva. Gli argomenti con &#10007; non verranno giocati.';
+    cls = 'info';
+  } else {
+    msg = 'Fase II attiva: tutti gli argomenti hanno un concorrente.';
+    cls = 'good';
+  }
+
+  box.innerHTML = `
+    <div class="p2h-title"><i class="fa-solid fa-user-astronaut"></i> FASE II &bull; PERSONAL TOPIC</div>
+    ${rows}
+    <div class="p2h-msg ${cls}">${msg}</div>`;
+  box.classList.remove('hidden');
+}
+
 function openPlayerSetup() {
   popups.players.classList.remove('hidden');
   buildNameInputs(selectedCount);
   populateMissionSelect();
+  updatePhase2Hint();
+
+  const missionSelect = $('mission-select');
+  if (missionSelect) missionSelect.addEventListener('change', updatePhase2Hint);
 
   // Count buttons
   document.querySelectorAll('.count-btn').forEach(btn => {
@@ -214,12 +289,14 @@ function buildNameInputs(count) {
     input.maxLength = 14;
     input.style.textTransform = 'uppercase';
     input.dataset.index = i;
+    input.addEventListener('input', updatePhase2Hint);
     row.appendChild(badge);
     row.appendChild(input);
     container.appendChild(row);
   }
   // Focus first input
   setTimeout(() => container.querySelector('input')?.focus(), 50);
+  updatePhase2Hint();
 }
 
 async function startGame() {
@@ -441,9 +518,12 @@ function openQuestion(cat, q) {
   if (iconImg) {
     iconImg.classList.toggle('personal-topic-icon', isPersonalTopic);
     if (cat.icon) {
+      // Se l'icona non si carica (es. URL esterno rotto) viene nascosta
+      iconImg.onerror = () => { iconImg.style.display = 'none'; };
       iconImg.src = cat.icon;
       iconImg.style.display = 'block';
     } else {
+      iconImg.onerror = null;
       iconImg.style.display = 'none';
       iconImg.src = '';
     }
@@ -457,9 +537,12 @@ function openQuestion(cat, q) {
   // Image
   const img = $('q-image');
   if (q.image) {
+    // Se l'immagine non si carica (file mancante o link rotto) viene nascosta
+    img.onerror = () => { img.style.display = 'none'; };
     img.src = q.image;
     img.style.display = 'block';
   } else {
+    img.onerror = null;
     img.style.display = 'none';
     img.src = '';
   }
@@ -800,16 +883,21 @@ function normalizeTopicName(str) {
    con il nome del concorrente (ignorando maiuscole, accenti, punteggiatura e un
    eventuale prefisso "TOPIC:"). L'ordine delle categorie nel JSON non conta.
    Gli argomenti senza concorrente corrispondente non vengono giocati. */
-function matchTopicOwners() {
+function matchTopics(cats, names) {
   const owners = {};
-  const cats = getPersonalCategories();
-  state.players.forEach((p, i) => {
-    const pName = normalizeTopicName(p.name);
+  names.forEach((name, i) => {
+    const pName = normalizeTopicName(name);
     if (!pName) return;
     const cat = cats.find(c => normalizeTopicName(c.name) === pName &&
       !Object.values(owners).includes(c));
     if (cat) owners[i] = cat;
   });
+  return owners;
+}
+
+function matchTopicOwners() {
+  const cats = getPersonalCategories();
+  const owners = matchTopics(cats, state.players.map(p => p.name));
   const unused = cats.filter(c => !Object.values(owners).includes(c));
   if (Object.keys(owners).length && unused.length) {
     console.warn('Fase II: argomenti senza concorrente corrispondente, non giocati:', unused.map(c => c.name));
