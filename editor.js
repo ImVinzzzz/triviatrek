@@ -64,11 +64,12 @@ const CATEGORY_PALETTE = [
   { label: "Arancio",       cats: "USS Afrodite",                 gradient: ["#bf6500", "#ff9900"] },
   { label: "Viola",         cats: "Trek-ology",                   gradient: ["#4b2882", "#7846c8"] },
   { label: "Blu",           cats: "Vulcano",                      gradient: ["#1e3280", "#324696"] },
-  { label: "Verde",         cats: "Ferengi / Ferenginar",         gradient: ["#008037", "#2bc520"] },
   { label: "Verde Romulus", cats: "Romulus",                      gradient: ["#006432", "#009646"] },
   { label: "Magenta",       cats: "Qo'nos",                       gradient: ["#803c64", "#b44b82"] },
   { label: "Ambra",         cats: "Bajor",                        gradient: ["#8c4b14", "#c87828"] },
-  { label: "Grigio-verde",  cats: "Riskio!",                      gradient: ["#374137", "#647d6e"] }
+  { label: "Grigio-verde",  cats: "Riskio!",                      gradient: ["#374137", "#647d6e"] },
+  { label: "Blu elettrico", cats: "Il Trappolone 1",              gradient: ["#0e0458", "#0008ff"] },
+  { label: "Bordeaux",      cats: "Il Trappolone 2",              gradient: ["#ff0026", "#61000f"] }
 ];
 CATEGORY_PALETTE.forEach(p => { p.color = p.gradient[1]; });
 
