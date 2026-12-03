@@ -1,6 +1,6 @@
 # Trivia Trek - rapporto di progetto e continuità
 
-Data del rapporto: 22 ottobre 2026 (ultimo aggiornamento: 27 novembre 2026)
+Data del rapporto: 22 ottobre 2026 (ultimo aggiornamento: 3 dicembre 2026)
 Repository analizzato: `S:\Progetti GitHub\TriviaTrek-main`
 
 ## 1. Scopo del documento
@@ -9,7 +9,7 @@ Questo documento fotografa lo stato del progetto presente nella cartella al mome
 
 La fotografia è basata esclusivamente sui file attualmente presenti. Nella cartella non è stato rilevato un metadato Git utilizzabile (`.git`), quindi non è possibile ricostruire una cronologia affidabile delle modifiche o attribuire le decisioni a una sessione precedente.
 
-Le sezioni 1-12 sono la fotografia iniziale del 22 ottobre 2026, corretta il 27 novembre 2026 dove i dati sono cambiati (le correzioni sono segnate come *risolto* o con la data). Le sezioni 13-16 sono il registro degli aggiornamenti successivi.
+Le sezioni 1-12 sono la fotografia iniziale del 22 ottobre 2026, corretta il 27 novembre 2026 dove i dati sono cambiati (le correzioni sono segnate come *risolto* o con la data). Le sezioni 13-17 sono il registro degli aggiornamenti successivi.
 
 ## 2. Stato sintetico
 
@@ -48,11 +48,11 @@ Al 27 novembre 2026 è un prodotto giocabile con editor integrato, Fase II dei P
 | `editor.html` | interfaccia di amministrazione delle domande |
 | `editor.js` | caricamento, modifica, validazione ed esportazione dei JSON |
 | `missions.js` | elenco delle missioni mostrate nel menu iniziale |
-| `quiz.json` | missione generica, in parte ancora dimostrativa |
-| `giuliano.json` | missione più completa, 16 categorie e 48 domande |
-| `afrodite-2.json` | missione USS Afrodite, 12 categorie e 35 domande |
-| `giuliano2.json` | missione «Giuliano 2 - la Vendemmia», 18 categorie e 54 domande |
-| `topic1.json` | missione corrente (sessione di novembre 2026): 14 categorie e 47 domande, nel menu come «Demo Topic» |
+| `data/quiz.json` | missione generica, in parte ancora dimostrativa |
+| `data/giuliano.json` | missione più completa, 16 categorie e 48 domande |
+| `data/afrodite-2.json` | missione USS Afrodite, 12 categorie e 35 domande |
+| `data/giuliano2.json` | missione «Giuliano 2 - la Vendemmia», 18 categorie e 54 domande |
+| `data/topic1.json` | missione corrente (sessione di novembre 2026): 14 categorie e 47 domande, nel menu come «Demo Topic» |
 | `img/` | logo, logo Fase II (`fase2-logo.svg`), trofeo della schermata finale (`trofeo.png`), favicon |
 | `img_quiz/icone/` | tutte le icone delle materie, condivise tra i quiz |
 | `img_quiz/<quiz>/` | solo le immagini delle domande del singolo quiz (per `topic1.json`: `img_quiz/topic1/`, 3 immagini locali) |
@@ -62,11 +62,11 @@ Al 27 novembre 2026 è un prodotto giocabile con editor integrato, Fase II dei P
 
 | Missione | Categorie | Domande | Tipi rilevati | Stato |
 |---|---:|---:|---|---|
-| `quiz.json` | 9 | 26 | 7 normali, 1 riskio, 1 blind | demo/generica; 23 domande su 26 sono placeholder |
-| `giuliano.json` | 16 | 48 | 14 normali, 2 blind | la più completa e strutturata |
-| `afrodite-2.json` | 12 | 35 | 8 normali, 4 riskio | missione utilizzabile, con 1 categoria da 2 domande |
-| `giuliano2.json` | 18 | 54 | 16 normali, 2 blind | missione completa, elencata nel menu |
-| `topic1.json` | 14 | 47 | 9 normali, 5 personal | missione corrente, nel menu come «Demo Topic» (dettagli nella sezione 16) |
+| `data/quiz.json` | 9 | 26 | 7 normali, 1 riskio, 1 blind | demo/generica; 23 domande su 26 sono placeholder |
+| `data/giuliano.json` | 16 | 48 | 14 normali, 2 blind | la più completa e strutturata |
+| `data/afrodite-2.json` | 12 | 35 | 8 normali, 4 riskio | missione utilizzabile, con 1 categoria da 2 domande |
+| `data/giuliano2.json` | 18 | 54 | 16 normali, 2 blind | missione completa, elencata nel menu |
+| `data/topic1.json` | 14 | 47 | 9 normali, 5 personal | missione corrente, nel menu come «Demo Topic» (dettagli nella sezione 16) |
 
 ### Incoerenze dati da tenere presenti
 
@@ -262,3 +262,12 @@ Il punto di partenza più sicuro per la prossima chat, al 27 novembre 2026, è c
 
 ### Cosa resta da provare
 - Nessuna di queste funzioni è stata provata in una partita completa nel browser (sezione 7). Prossimi passi: sezione 8, punti 11-15.
+
+### Cartella `data/` per i JSON (3 dicembre 2026)
+- Tutti i file JSON delle missioni (`quiz.json`, `giuliano.json`, `giuliano2.json`, `afrodite-2.json`, `topic1.json`) sono stati spostati dalla radice in `data/`. Nella radice non restano JSON.
+- `missions.js`: i percorsi ora sono `data/<nome>.json` (relativi, come prima; il refuso `Afrotite 2` resta).
+- `script.js`: il valore di ripiego in `startGame()` è `data/quiz.json`.
+- `editor.js`: `loadDefaultQuizData()` carica `data/quiz.json`. L'esportazione scarica il file con il solo nome (`<prefisso>.json`): va copiato a mano in `data/`.
+- I percorsi delle immagini dentro i JSON (`/img_quiz/...` o `img_quiz/...`) non cambiano: vengono risolti rispetto alla pagina, non al JSON. Il punto 6 della sezione 8 (percorsi misti) resta aperto.
+- Controllato: tutti e cinque i JSON si parsano; nessun altro riferimento ai JSON nel codice. Non provato in una partita nel browser.
+- Per aggiungere una missione: salvare il JSON in `data/` e aggiungere la voce `data/<nome>.json` in `missions.js`.

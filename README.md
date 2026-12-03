@@ -20,7 +20,9 @@ triviatrek/
 ├── script.js           ← Logica di gioco
 ├── editor.js           ← Logica editor domande
 ├── missions.js         ← Elenco missioni del menu iniziale
-├── quiz.json, giuliano.json, afrodite-2.json, …  ← Missioni (esportabili dall'editor)
+│
+├── data/
+│   └── quiz.json, giuliano.json, giuliano2.json, afrodite-2.json, topic1.json  ← Missioni (esportabili dall'editor)
 │
 ├── img/
 │   ├── logo.svg            ← Logo principale (usato nell'header E nella splash)
@@ -47,7 +49,7 @@ triviatrek/
 
 ## AVVIO (IMPORTANTE)
 
-⚠️ **Il progetto richiede un server locale** per caricare `quiz.json` via `fetch()`.
+⚠️ **Il progetto richiede un server locale** per caricare i file JSON della cartella `data/` via `fetch()`.
 
 ```bash
 # Opzione 1 — Node.js
@@ -65,10 +67,10 @@ python3 -m http.server 8080
 
 - Apri `editor.html`
 - Password di accesso: **1863**
-- Carica il `quiz.json` attuale con "CARICA JSON"
+- Carica il JSON della missione (da `data/`) con "CARICA JSON"; all'apertura l'editor carica `data/quiz.json`
 - Modifica le domande nelle schede per materia
-- Clicca **ESPORTA DATI** per scaricare il `quiz.json` aggiornato
-- Sostituisci il file nella cartella del progetto
+- Clicca **ESPORTA DATI** per scaricare il JSON aggiornato
+- Sostituisci il file nella cartella `data/` del progetto (le missioni nel menu sono elencate in `missions.js` con percorso `data/<nome>.json`)
 
 ---
 

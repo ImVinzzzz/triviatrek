@@ -9,7 +9,7 @@
 const state = {
   players:         [],    // [{name, score}, ...]
   currentIndex:    0,     // whose turn
-  quizData:        null,  // parsed quiz.json
+  quizData:        null,  // parsed data/quiz.json
   answered:        {},    // { "catId_points": true }
   currentQ:        null,  // active question object
   currentCatId:    null,
@@ -224,7 +224,7 @@ function buildNameInputs(count) {
 
 async function startGame() {
   const missionSelect = $('mission-select');
-  const selectedJson = missionSelect ? missionSelect.value : 'quiz.json';
+  const selectedJson = missionSelect ? missionSelect.value : 'data/quiz.json';
 
   try {
     const res = await fetch(selectedJson);

@@ -186,7 +186,7 @@ function defaultPointsFor(cat, qi) {
 }
 
 /* ── STATE ─────────────────────────────────────────────────── */
-let quizData     = null;   // parsed quiz.json
+let quizData     = null;   // parsed data/quiz.json
 let activeCatIdx = 0;
 let prevPrefix   = "";
 
@@ -242,7 +242,7 @@ document.head.appendChild(shakeStyle);
 /* ── LOAD JSON ─────────────────────────────────────────────── */
 async function loadDefaultQuizData() {
   try {
-    const res = await fetch("quiz.json");
+    const res = await fetch("data/quiz.json");
     quizData = await res.json();
     buildEditor();
   } catch (e) {
