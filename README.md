@@ -88,6 +88,18 @@ Tutte le icone di categoria stanno in **`img_quiz/icone/`**, con un nome parlant
 Nell'editor il percorso di default di una nuova materia è `/img_quiz/icone/<nome-materia>.svg` (es. "Cultura Generale" → `cultura-generale.svg`, "Qo'Nos" → `qo-nos.svg`); accanto al campo c'è l'anteprima, con bordo rosso tratteggiato se il file non esiste. Per usare un'icona esistente con un nome diverso dalla materia basta scrivere il percorso a mano (es. la materia "COMANDO E NAVIGAZIONE" usa `comando.svg`).
 Consigliato: SVG monocromatici su sfondo trasparente (vengono resi in bianco sul tabellone).
 
+### Colore delle materie
+Nell'editor ogni materia ha **un solo colore base**: il pulsante "Colore Materia" apre una tendina con una griglia di quadretti precaricati (rosso Comando, teal Scienza, senape Tattica, arancio USS Afrodite, viola Trek-ology, blu Vulcano, verde Ferengi, ecc., presi dai JSON dei quiz) più un selettore per un colore personalizzato. Il colore scelto viene reso come **gradiente a 135°** nelle card del tabellone: per i colori della palette il gradiente è la coppia originale, per un colore personalizzato il tono di partenza è calcolato più scuro del colore base.
+
+Nel JSON esportato la materia contiene sia il colore base sia il gradiente già calcolato (il gioco legge solo `gradient`, quindi i vecchi JSON restano compatibili):
+
+```json
+"color": "#e61e1e",
+"gradient": ["#b42828", "#e61e1e"]
+```
+
+Per aggiungere un colore alla griglia basta una nuova riga nella costante `CATEGORY_PALETTE` di `editor.js`.
+
 Icone disponibili: `afrodite`, `armi`, `comando`, `cultura-generale`, `ferenginar`, `gossip`, `hot`, `il-dominio`, `ingegneria`, `medicina`, `mirror-mirror`, `navispaziali`, `qcontinuum`, `qo-nos`, `riskio`, `romulus`, `scienza`, `tattica`, `top-secret`, `trappolone-1`, `trappolone-2`, `vulcano`.
 
 ### Cambiare il logo

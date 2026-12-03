@@ -1,6 +1,6 @@
 # Trivia Trek - rapporto di progetto e continuità
 
-Data del rapporto: 22 ottobre 2026
+Data del rapporto: 22 ottobre 2026 (ultimo aggiornamento: 27 novembre 2026)
 Repository analizzato: `S:\Progetti GitHub\TriviaTrek-main`
 
 ## 1. Scopo del documento
@@ -9,11 +9,13 @@ Questo documento fotografa lo stato del progetto presente nella cartella al mome
 
 La fotografia è basata esclusivamente sui file attualmente presenti. Nella cartella non è stato rilevato un metadato Git utilizzabile (`.git`), quindi non è possibile ricostruire una cronologia affidabile delle modifiche o attribuire le decisioni a una sessione precedente.
 
+Le sezioni 1-12 sono la fotografia iniziale del 22 ottobre 2026, corretta il 27 novembre 2026 dove i dati sono cambiati (le correzioni sono segnate come *risolto* o con la data). Le sezioni 13-16 sono il registro degli aggiornamenti successivi.
+
 ## 2. Stato sintetico
 
 Trivia Trek è una web app statica in HTML, CSS e JavaScript, con tema Star Trek/LCARS. Non ci sono `package.json`, dipendenze locali, test automatici o pipeline di build: il progetto viene eseguito direttamente da un server statico.
 
-Lo stato attuale è quello di un prodotto giocabile con editor integrato, ma con alcune incoerenze tra missioni e asset che vanno risolte prima di considerarlo pronto per una nuova distribuzione.
+Al 27 novembre 2026 è un prodotto giocabile con editor integrato, Fase II dei Personal Topic, Jolly e trofeo nella schermata finale. Il gioco risulta pubblicato su Vercel, ma la cartella locale non è ancora sotto Git. Restano da fare le prove a schermo delle ultime regole e qualche pulizia ai dati (vedi sezione 8).
 
 ### Funzionalità già presenti
 
@@ -27,7 +29,14 @@ Lo stato attuale è quello di un prodotto giocabile con editor integrato, ma con
 - bonus di compensazione di 250 punti per turno mancante a fine partita;
 - popup del regolamento accessibile durante gioco e schermata finale;
 - editor protetto da una password lato client, con importazione, modifica ed esportazione JSON;
-- personalizzazione di icone, percorsi immagini e gradienti delle categorie.
+- personalizzazione di icone, percorsi immagini e colore delle categorie (un solo colore base scelto da una griglia di quadretti precaricati o personalizzato, reso come gradiente nelle card; nel JSON `color` + `gradient`);
+- tabellone a tutta altezza con card autoadattanti e nomi predefiniti dei giocatori (April, Pike, Kirk, Harriman, Garrett, Picard) se il campo resta vuoto;
+- **Fase II** per i Personal Topic: una card per concorrente, fino a 4 domande, classifica provvisoria a fine Fase I (sezione 13);
+- **Jolly** in Fase I: una volta a testa elimina una risposta sbagliata (sezione 16);
+- **bonus perfetto** in Fase II: +500 punti per 4 risposte corrette su 4 (sezione 14);
+- popup della domanda tutto verde o rosso alla risposta nelle categorie Blind e Personal Topic (sezione 16);
+- **trofeo** con data stellare nella schermata finale (sezione 16);
+- editor con riordino delle materie (frecce e trascinamento) e Personal Topic fino a 4 domande.
 
 ## 3. Struttura rilevata
 
@@ -42,10 +51,11 @@ Lo stato attuale è quello di un prodotto giocabile con editor integrato, ma con
 | `quiz.json` | missione generica, in parte ancora dimostrativa |
 | `giuliano.json` | missione più completa, 16 categorie e 48 domande |
 | `afrodite-2.json` | missione USS Afrodite, 12 categorie e 35 domande |
-| `topic1.json` | bozza con 3 categorie e 7 domande, non presente nel menu |
-| `img/` | logo, logo Fase II (`fase2-logo.svg`), favicon |
+| `giuliano2.json` | missione «Giuliano 2 - la Vendemmia», 18 categorie e 54 domande |
+| `topic1.json` | missione corrente (sessione di novembre 2026): 14 categorie e 47 domande, nel menu come «Demo Topic» |
+| `img/` | logo, logo Fase II (`fase2-logo.svg`), trofeo della schermata finale (`trofeo.png`), favicon |
 | `img_quiz/icone/` | tutte le icone delle materie, condivise tra i quiz |
-| `img_quiz/<quiz>/` | solo le immagini delle domande del singolo quiz |
+| `img_quiz/<quiz>/` | solo le immagini delle domande del singolo quiz (per `topic1.json`: `img_quiz/topic1/`, 3 immagini locali) |
 | `sfx/` | audio di intro, tema, risposte, vittoria ed engage |
 
 ## 4. Dati e missioni
@@ -55,16 +65,17 @@ Lo stato attuale è quello di un prodotto giocabile con editor integrato, ma con
 | `quiz.json` | 9 | 26 | 7 normali, 1 riskio, 1 blind | demo/generica; 23 domande su 26 sono placeholder |
 | `giuliano.json` | 16 | 48 | 14 normali, 2 blind | la più completa e strutturata |
 | `afrodite-2.json` | 12 | 35 | 8 normali, 4 riskio | missione utilizzabile, con 1 categoria da 2 domande |
-| `topic1.json` | 3 | 7 | 2 normali, 1 personal | bozza/dati di prova; non elencata in `missions.js` |
+| `giuliano2.json` | 18 | 54 | 16 normali, 2 blind | missione completa, elencata nel menu |
+| `topic1.json` | 14 | 47 | 9 normali, 5 personal | missione corrente, nel menu come «Demo Topic» (dettagli nella sezione 16) |
 
 ### Incoerenze dati da tenere presenti
 
-1. `missions.js` propone `giuliano2.json`, ma il file non esiste. Se viene scelta la voce `Giuliano 2 - la Vendemmia`, il caricamento fallisce.
+1. *Risolto*: `giuliano2.json` ora esiste e la voce `Giuliano 2 - la Vendemmia` di `missions.js` si carica.
 2. La voce visualizzata `Afrotite 2` contiene un refuso; il file corretto è `afrodite-2.json`.
-3. `quiz.json` non valorizza `title` e `imagePrefix` e contiene testo dimostrativo come `Domanda 1?`, `Risposta A`, eccetera.
+3. `quiz.json` non valorizza `title` e `imagePrefix` e contiene testo dimostrativo come `Domanda 1?`, `Risposta A`, eccetera. Anche `afrodite-2.json` non valorizza `title` e `imagePrefix`.
 4. `afrodite-2.json` e `quiz.json` usano in più punti il formato precedente basato su `isRiskio`; `script.js` lo supporta, mentre i JSON più recenti usano `type`.
-5. `topic1.json` punta a immagini e icone nella cartella `img_quiz/topic1/`, ma tali file non sono presenti. Le due icone personali puntano invece a URL esterni del sito `ussafrodite.vercel.app`.
-6. I percorsi locali sono misti: alcuni iniziano con `/img_quiz/...`, altri con `img_quiz/...`. Il progetto funziona correttamente se pubblicato alla radice del server, ma può rompersi se viene servito dentro una sottocartella.
+5. *Risolto* per gli asset locali: `img_quiz/topic1/` contiene le 3 immagini usate da `topic1.json` e tutti i riferimenti locali di tutti i JSON puntano a file esistenti (controllo del 27 novembre 2026). Restano esterne le foto dei 5 Personal Topic, che puntano al sito `ussafrodite.vercel.app`: se il sito non è raggiungibile non compaiono.
+6. I percorsi locali sono misti: alcuni iniziano con `/img_quiz/...`, altri con `img_quiz/...`. Il progetto funziona correttamente se pubblicato alla radice del server, ma può rompersi se viene servito dentro una sottocartella. In `topic1.json` le icone usano `/img_quiz/icone/...` e le immagini locali delle domande `img_quiz/topic1/...`.
 
 ## 5. Regole di gioco implementate
 
@@ -75,6 +86,10 @@ Lo stato attuale è quello di un prodotto giocabile con editor integrato, ma con
 - Categoria `blind`: il tabellone mostra `?`, `??` e `???`; il valore reale viene mostrato dopo la risposta. Se il valore è positivo, l'errore assegna 150 punti agli altri; se è negativo, l'errore sottrae 250 punti agli altri.
 - A fine partita viene calcolato il massimo numero di domande affrontate da un giocatore. Chi ne ha affrontate meno riceve 250 punti per ciascun turno mancante.
 - In caso di parità al primo posto, vengono mostrati tutti i vincitori.
+- Fase II (quiz con Personal Topic abbinati ai concorrenti): una card per concorrente, domande da 500, 1000, 1500 e 2000 punti in `topic1.json`; il turno non ruota (sezione 13).
+- Bonus perfetto in Fase II: +500 punti a chi risponde correttamente a tutte e 4 le domande della propria card (sezione 14).
+- Jolly: un solo uso per giocatore, solo in Fase I, elimina a caso una risposta sbagliata e non modifica i punteggi (sezione 16).
+- Alla risposta, nelle categorie Blind e Personal Topic il popup diventa tutto verde o rosso e resta visibile 4 secondi (2,5 per le altre).
 
 ## 6. Editor domande
 
@@ -86,7 +101,7 @@ Flusso previsto:
 2. aprire `editor.html`;
 3. inserire la password;
 4. caricare un JSON dal pulsante `CARICA JSON` oppure usare il caricamento iniziale di `quiz.json`;
-5. modificare titolo, prefisso, categorie, domande, risposte, risposta corretta, icone, immagini e gradienti;
+5. modificare titolo, prefisso, categorie, domande, risposte, risposta corretta, icone, immagini e colore (un colore base, dalla griglia o personalizzato: il gradiente viene calcolato);
 6. esportare il nuovo JSON e copiarlo nella cartella del progetto.
 
 La password è solo una barriera grafica lato client: chiunque possa scaricare la pagina può leggere `editor.js` e recuperarla. È sufficiente per un uso locale o informale, non per proteggere dati in un ambiente pubblico.
@@ -101,13 +116,21 @@ La password è solo una barriera grafica lato client: chiunque possa scaricare l
 - non sono stati trovati test automatici, `package.json`, configurazioni di build o workflow CI;
 - non è stato possibile usare la cronologia Git perché `.git` non è presente nella cartella analizzata.
 
+Verifiche del 27 novembre 2026:
+
+- tutti e cinque i JSON (`quiz`, `giuliano`, `giuliano2`, `afrodite-2`, `topic1`) si parsano senza errori;
+- `node --check` positivo su `script.js` e `editor.js`;
+- tutti i riferimenti locali a icone e immagini dei cinque JSON puntano a file esistenti;
+- `topic1.json` confrontato con la nota «Domande 11.2026» del vault: quattro differenze di testo corrette nel vault, il JSON resta il riferimento;
+- **non** è stata eseguita una partita completa nel browser: Jolly e trofeo sono stati verificati in sviluppo con prove automatiche di layout e dati inseriti a mano, mentre popup verde/rosso dei Personal Topic, bonus perfetto e nuova regola dei punteggi di Fase II sono controllati solo come sintassi e logica.
+
 ## 8. Problemi prioritari da risolvere
 
 ### Priorità alta
 
-1. **Riferimento a missione inesistente**: rimuovere `giuliano2.json` da `missions.js` oppure aggiungere il file e tutti gli asset necessari.
-2. **Doppio aggancio della splash screen**: in `setupSplash()` il click viene registrato sia su `#splash-clickable` sia su `#screen-splash`. Il click sul logo propaga al contenitore e può eseguire due volte `openPlayerSetup()`, registrando più volte il listener di `ENGAGE`. Rendere l'avvio idempotente o usare un solo listener.
-3. **Asset di `topic1` mancanti**: completare la cartella `img_quiz/topic1/`, correggere i percorsi oppure rimuovere la bozza dal materiale di distribuzione.
+1. *Risolto*: **riferimento a missione inesistente**. `giuliano2.json` esiste ora.
+2. **Doppio aggancio della splash screen**: in `setupSplash()` il click viene registrato sia su `#splash-clickable` sia su `#screen-splash`. Il click sul logo propaga al contenitore e può eseguire due volte `openPlayerSetup()`, registrando più volte il listener di `ENGAGE`. Rendere l'avvio idempotente o usare un solo listener. *Risolto*: il flag `state.setupOpened` evita il doppio avvio (sezione 13).
+3. *Risolto*: **asset di `topic1` mancanti**. `img_quiz/topic1/` contiene le immagini locali usate.
 
 ### Priorità media
 
@@ -122,14 +145,22 @@ La password è solo una barriera grafica lato client: chiunque possa scaricare l
 9. Valutare un'autenticazione reale se l'editor sarà pubblicato online.
 10. Aggiungere un test di smoke test manuale o automatizzato per ogni tipo di categoria e per la compensazione di fine partita.
 
+### Aperti al 27 novembre 2026
+
+11. **Prove a schermo** con una partita vera (idealmente con `topic1.json`, Fase I e Fase II, anche da telefono): Jolly, popup verde/rosso dei Personal Topic, bonus perfetto, nuova regola dei punteggi di Fase II, trofeo e data stellare nella schermata finale.
+12. **Git e pubblicazione**: la cartella locale non è sotto Git. Collegarla al repository GitHub `triviatrek` (con GitHub Desktop) e fare il push per aggiornare Vercel.
+13. **Refuso in `missions.js`**: la voce `Afrotite 2` va corretta in `Afrodite 2`; valutare anche un nome più parlante per `Demo Topic`.
+14. **Foto dei Personal Topic su URL esterni** (`ussafrodite.vercel.app`): valutare di copiarle in locale per non dipendere dall'altro sito.
+15. **Editor**: nessun controllo che impedisca punteggi duplicati nella stessa materia (il gioco riconosce le domande dal punteggio).
+
 ## 9. Piano consigliato per la prossima sessione
 
 1. Leggere questo rapporto e controllare lo stato dei file prima di fare modifiche.
-2. Sistemare prima `missions.js` e il doppio listener della splash.
-3. Decidere se `topic1.json` è una missione da mantenere; in caso affermativo, creare gli asset mancanti e aggiungerla al menu.
+2. Correggere il refuso `Afrotite 2` in `missions.js` (il doppio listener della splash è già stato risolto).
+3. Giocare `topic1.json` per intero (Fase I e Fase II) per provare Jolly, bonus perfetto e nuovi punteggi; la missione è già nel menu come «Demo Topic».
 4. Normalizzare i JSON e verificare ogni missione con un server locale.
 5. Eseguire una partita completa con 2 giocatori e una con 6 giocatori.
-6. Verificare almeno una domanda normale, una `riskio`, una `blind` positiva, una `blind` negativa e una `personal`.
+6. Verificare almeno una domanda normale, una `riskio`, una `blind` positiva, una `blind` negativa e una `personal`, usando il Jolly almeno una volta.
 7. Verificare classifica, ex-equo, bonus per turni mancanti, regolamento, audio e schermata nuova partita.
 8. Aggiornare README e questo rapporto con gli esiti effettivi dei test.
 
@@ -148,12 +179,12 @@ Per l'editor: aprire `http://localhost:8080/editor.html` e usare `1863`.
 ## 11. Prompt per una nuova chat
 
 ```text
-Sto continuando il progetto Trivia Trek nella cartella del progetto corrente. Leggi prima PROGETTO_RAPPORTO_CONTINUAZIONE.md e poi verifica i file effettivamente presenti, senza assumere che la cronologia Git sia disponibile. Riprendi dal piano indicato nel rapporto: prima controlla il riferimento mancante a giuliano2.json e il possibile doppio listener della splash screen, poi sistema gli asset e le incoerenze dei JSON solo dopo aver verificato l'intento dei dati. Mantieni la grafica e le regole esistenti, non sovrascrivere modifiche non correlate, esegui controlli di sintassi e una verifica funzionale proporzionata alle modifiche. Alla fine aggiorna il rapporto con cosa è stato fatto, cosa resta aperto e come riprendere il lavoro.
+Sto continuando il progetto Trivia Trek nella cartella del progetto corrente. Leggi prima PROGETTO_RAPPORTO_CONTINUAZIONE.md e poi verifica i file effettivamente presenti, senza assumere che la cronologia Git sia disponibile. Riprendi dal piano indicato nel rapporto, partendo dai punti aperti della sezione 8 e dal registro della sezione 16: prove a schermo di Jolly, bonus Fase II e nuova regola dei punteggi, refuso in missions.js, collegamento a Git e pubblicazione su Vercel; sistema le incoerenze dei JSON solo dopo aver verificato l'intento dei dati. Mantieni la grafica e le regole esistenti, non sovrascrivere modifiche non correlate, esegui controlli di sintassi e una verifica funzionale proporzionata alle modifiche. Alla fine aggiorna il rapporto con cosa è stato fatto, cosa resta aperto e come riprendere il lavoro.
 ```
 
 ## 12. Nota di continuità
 
-Il punto di partenza più sicuro per la prossima chat è considerare `giuliano.json` la missione di riferimento più completa, `afrodite-2.json` la missione USS Afrodite attiva, `quiz.json` una demo da completare e `topic1.json` una bozza da decidere. Prima di pubblicare o consegnare il gioco, risolvere i tre problemi ad alta priorità elencati sopra.
+Il punto di partenza più sicuro per la prossima chat, al 27 novembre 2026, è considerare `topic1.json` la missione corrente (domande della sessione di novembre, uguali a quelle della nota «Domande 11.2026» del vault, con il JSON come riferimento), `giuliano.json` e `giuliano2.json` le missioni complete più strutturate, `afrodite-2.json` la missione USS Afrodite e `quiz.json` una demo da completare. I tre problemi ad alta priorità del 22 ottobre sono risolti; restano i punti della sezione 8 elencati come aperti al 27 novembre.
 
 ## 13. Aggiornamento del 24 ottobre 2026
 
@@ -178,9 +209,9 @@ Il punto di partenza più sicuro per la prossima chat è considerare `giuliano.j
 - "Resetta tutti i percorsi" mantiene le icone già in `img_quiz/icone/` e le foto dei Personal Topic.
 
 ### Ancora aperti
-- `missions.js` punta ancora a `giuliano2.json` (inesistente) e mostra il refuso `Afrotite 2`.
-- `topic1.json`: solo `TOPIC: FRRUUU` è di tipo `personal` (`TOPIC: RENZI` è `normal`); immagini in `img_quiz/topic1/` mancanti.
-- Il progetto non è ancora sotto Git (vedi istruzioni di pubblicazione nel report della sessione).
+- `missions.js` punta ancora a `giuliano2.json` (inesistente) e mostra il refuso `Afrotite 2`. *Aggiornamento del 27 novembre 2026*: `giuliano2.json` ora esiste; resta il refuso.
+- `topic1.json`: solo `TOPIC: FRRUUU` è di tipo `personal` (`TOPIC: RENZI` è `normal`); immagini in `img_quiz/topic1/` mancanti. *Superato*: vedi sezione 16.
+- Il progetto non è ancora sotto Git (vedi istruzioni di pubblicazione nel report della sessione). *Ancora vero al 27 novembre 2026*.
 
 ## 14. Aggiornamento del 25 novembre 2026
 
@@ -198,3 +229,36 @@ Il punto di partenza più sicuro per la prossima chat è considerare `giuliano.j
 - `script.js`: in `handleAnswer()` rimossa la sottrazione dei 250 punti al giocatore di turno, `pts` per `personal` portato a 250 e messaggio a schermo ora uguale a quello delle categorie normali ("+250 PUNTI > avversari").
 - `index.html` (popup regolamento), `editor.js` (testo di aiuto della tipologia Personal Topic) e `README.md` aggiornati.
 - Il bonus perfetto di 500 punti per 4 risposte corrette su 4 resta invariato.
+
+## 16. Aggiornamenti dal 25 ottobre al 19 novembre 2026 (documentati il 27 novembre)
+
+### Editor e tabellone (25-26 ottobre)
+- Editor: riordino delle materie con frecce (anche touch) e trascinamento; l'ordine nel JSON è l'ordine del tabellone (`moveCategory()` in `editor.js`).
+- Editor: i Personal Topic possono avere fino a 4 domande (`MAX_QUESTIONS_TOPIC`), le altre tipologie 3 (`MAX_QUESTIONS`); cambiando tipologia a un Personal Topic con 4 domande l'editor chiede conferma prima di eliminare la quarta.
+- Tabellone a tutta altezza: `#screen-game` alto quanto la finestra, `.categories-grid` con `grid-auto-rows: 1fr` e card di almeno 150 px; su mobile il tabellone torna a scorrere con la pagina.
+- Nomi predefiniti dei giocatori (`DEFAULT_PLAYER_NAMES` in `script.js`): April, Pike, Kirk, Harriman, Garrett, Picard; usati come segnaposto e come nome se il campo resta vuoto, oltre il sesto si torna a «Giocatore N».
+
+### Popup verde e rosso (6 novembre)
+- Nelle categorie Blind e Personal Topic, alla risposta l'intero popup diventa verde (giusta) o rosso (errata) con alone pulsante; con risposta errata la risposta giusta resta evidenziata.
+- `script.js`: in `handleAnswer()` il flag `highlightPopup = isBlind || isPersonalTopic` applica le classi `blind-correct-popup` e `blind-wrong-popup` (già presenti in `style.css`); il popup resta aperto 4 secondi invece di 2,5.
+
+### Jolly (10 novembre)
+- Ogni giocatore ha un solo jolly (`jollyUsed` su ogni elemento di `state.players`), utilizzabile solo in Fase I; senza Fase II vale per tutta la partita.
+- Nel popup della domanda il pulsante `#q-joker-btn` (icona `fa-bell-concierge`, in alto accanto al turno) elimina a caso una delle due risposte sbagliate: la risposta eliminata (classe `eliminated`) è barrata e disabilitata.
+- Il pulsante è nascosto in Fase II e disabilitato se il giocatore di turno ha già usato il jolly, oppure dopo aver risposto. Il jolly non cambia i punteggi.
+- `script.js`: `setupJoker()`, `updateJokerButton()`, `useJoker()`; `updatePlayerDisplays()` aggiorna l'indicatore nella barra punteggi (`#joker-N` su desktop con icona ed etichetta, `#mjoker-N` su mobile con sola icona; classe `used` = sbiadito e barrato).
+- `style.css`: `.q-joker-btn`, `.joker-ind`, `.q-answer-btn.eliminated`, animazione `jokerEliminate`. `index.html`: regolamento (card Jolly) e `README.md` aggiornati.
+
+### `topic1.json` (stato al 27 novembre 2026)
+- Titolo `Topic1`, prefisso immagini `topic1`; 14 categorie e 47 domande, voce «Demo Topic» in `missions.js`.
+- Fase I: 9 materie da 3 domande: Comando, Scienza, Medicina, Vulcano, Bajor, Ferengi, Trek-ology I, Trek-ology II, USS Afrodite. Punteggi 100, 250, 500 (Ferengi 100, 200, 500; USS Afrodite 250, 500, 1000). Le risposte giuste sono bilanciate: 9 volte A, 9 B, 9 C.
+- Fase II: 5 Personal Topic da 4 domande (500, 1000, 1500, 2000 punti): `FRRUUU` (Reginald Barclay), `RENZI` (William T. Riker), `T'MIK` (Spock), `VAN BAJARK` (USS Prometheus), `RAEL` (Romulus). Per attivare una card il nome del concorrente digitato nel setup deve coincidere con il titolo (il prefisso `TOPIC:` è ignorato). Le risposte giuste della Fase II non sono bilanciate (8 B, 8 C, 4 A): sbilanciamento voluto.
+- Immagini locali in `img_quiz/topic1/` (`vulcano250.jpg`, `trek-ology100.jpg`, `afrodite1000.jpg`), le altre sono URL esterni; le foto dei Personal Topic sono su `ussafrodite.vercel.app`.
+- Le stesse domande sono nella nota «Domande 11.2026» del vault Obsidian; in caso di differenze il JSON è il riferimento.
+
+### Trofeo nella schermata finale (19 novembre)
+- `img/trofeo.png` (PNG trasparente) compare a sinistra del box vincitore e della classifica, sopra di essi su schermi stretti (`index.html`, classi `.go-trophy` e `.go-trophy-img` in `style.css`).
+- Sulla targhetta dorata `#go-trophy-date` viene scritta la data stellare calcolata da `getStardate()` (`1` + anno a 2 cifre + mese + `.` + giorno, per esempio `12611.19`), la stessa mostrata nella riga «DATA STELLARE». `.go-trophy-date` è posizionata in percentuale sull'immagine e scala con la sua larghezza.
+
+### Cosa resta da provare
+- Nessuna di queste funzioni è stata provata in una partita completa nel browser (sezione 7). Prossimi passi: sezione 8, punti 11-15.

@@ -49,6 +49,119 @@ function defaultImagePath(folder, name, qi) {
   return "img_quiz/" + (folder || "prefisso") + "/" + slugify(name) + (qi + 1) + ".jpg";
 }
 
+/* ── PALETTE COLORI MATERIA ───────────────────────────────────
+   Un solo colore base per materia: le card del tabellone lo mostrano come
+   gradiente (angolo 135°) dal tono derivato fino al colore base.
+   I colori sono quelli già usati nei quiz JSON del progetto
+   (topic1, giuliano2, afrodite-2, quiz). Per i colori della palette il
+   gradiente è la coppia originale, così le card restano identiche;
+   per un colore personalizzato il tono di partenza viene calcolato.
+   Per aggiungere un colore: nuova riga con il suo `gradient` [partenza, base]. */
+const CATEGORY_PALETTE = [
+  { label: "Rosso",         cats: "Comando",                      gradient: ["#b42828", "#e61e1e"] },
+  { label: "Teal",          cats: "Scienza / Medicina",           gradient: ["#286e64", "#008080"] },
+  { label: "Senape",        cats: "Tattica / Ingegneria",         gradient: ["#bebe00", "#ffc800"] },
+  { label: "Arancio",       cats: "USS Afrodite",                 gradient: ["#bf6500", "#ff9900"] },
+  { label: "Viola",         cats: "Trek-ology",                   gradient: ["#4b2882", "#7846c8"] },
+  { label: "Blu",           cats: "Vulcano",                      gradient: ["#1e3280", "#324696"] },
+  { label: "Verde",         cats: "Ferengi / Ferenginar",         gradient: ["#008037", "#2bc520"] },
+  { label: "Verde Romulus", cats: "Romulus",                      gradient: ["#006432", "#009646"] },
+  { label: "Magenta",       cats: "Qo'nos",                       gradient: ["#803c64", "#b44b82"] },
+  { label: "Ambra",         cats: "Bajor",                        gradient: ["#8c4b14", "#c87828"] },
+  { label: "Teal scuro",    cats: "Il Dominio / Navi spaziali",   gradient: ["#008080", "#005f5f"] },
+  { label: "Grigio-verde",  cats: "Riskio!",                      gradient: ["#374137", "#647d6e"] },
+  { label: "Giallo oro",    cats: "Armi",                         gradient: ["#ffff00", "#fdc708"] },
+  { label: "Giallo",        cats: "Afrodite - Top Secret",        gradient: ["#000000", "#ffff00"] },
+  { label: "Giallo limone", cats: "Cultura generale 2",           gradient: ["#bbcd60", "#f2e01c"] },
+  { label: "Rosa",          cats: "Cultura generale",             gradient: ["#a8e5ff", "#fe58f9"] },
+  { label: "Rosso Q",       cats: "Q-Continuum",                  gradient: ["#720303", "#ff0026"] },
+  { label: "Blu elettrico", cats: "Il Trappolone 1",              gradient: ["#0e0458", "#0008ff"] },
+  { label: "Bordeaux",      cats: "Il Trappolone 2",              gradient: ["#ff0026", "#61000f"] },
+  { label: "Rosso fuoco",   cats: "Mirror Mirror",                gradient: ["#806f00", "#fe4120"] },
+  { label: "Bronzo",        cats: "Afrodite - Hot",               gradient: ["#ff0000", "#bf6500"] },
+  { label: "Crema",         cats: "Afrodite - Gossip",            gradient: ["#58301d", "#f1e1c1"] }
+];
+CATEGORY_PALETTE.forEach(p => { p.color = p.gradient[1]; });
+
+const DEFAULT_CAT_COLOR = "#005f5f";
+
+function normHex(c) {
+  c = String(c || "").trim().toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(c)) c = "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  return /^#[0-9a-f]{6}$/.test(c) ? c : "";
+}
+
+function hexToHsl(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r)      h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else                h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return [h, s, l];
+}
+
+function hslToHex(h, s, l) {
+  const f = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  let r, g, b;
+  if (s === 0) { r = g = b = l; }
+  else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = f(p, q, h + 1 / 3); g = f(p, q, h); b = f(p, q, h - 1 / 3);
+  }
+  const to = x => Math.round(x * 255).toString(16).padStart(2, "0");
+  return "#" + to(r) + to(g) + to(b);
+}
+
+/* Voce di palette corrispondente a un colore base (o undefined) */
+function paletteEntryFor(color) {
+  const c = normHex(color);
+  return CATEGORY_PALETTE.find(p => p.color === c);
+}
+
+/* Gradiente [partenza, fine] ricavato dal colore base: la fine è il colore base */
+function deriveGradient(color) {
+  const base = normHex(color) || DEFAULT_CAT_COLOR;
+  const entry = paletteEntryFor(base);
+  if (entry) return entry.gradient.slice();
+  const [h, s, l] = hexToHsl(base);
+  const start = l < 0.2 ? hslToHex(h, s, Math.min(1, l + 0.14))
+                        : hslToHex(h, s, Math.max(0, l * 0.78));
+  return [start, base];
+}
+
+/* Colore base di una materia: `color` salvato, altrimenti la fine del gradiente */
+function baseColorOf(cat) {
+  return normHex(cat && cat.color) ||
+         normHex(cat && cat.gradient && cat.gradient[1]) ||
+         DEFAULT_CAT_COLOR;
+}
+
+function gradientCss(color) {
+  const g = deriveGradient(color);
+  return "linear-gradient(135deg, " + g[0] + ", " + g[1] + ")";
+}
+
+function colorLabelFor(color, cat) {
+  const e = paletteEntryFor(color);
+  return e ? e.label : "Personalizzato " + normHex(color).toUpperCase();
+}
+
 function isPersonalType(type) {
   return type === "personal" || type === "personal-topic" || type === "personalTopic";
 }
@@ -372,6 +485,7 @@ function buildTabs() {
       id: "materia_" + Date.now(),
       name: "NUOVA MATERIA",
       icon: null,
+      color: DEFAULT_CAT_COLOR,
       gradient: ["#008080", "#005f5f"],
       isRiskio: false,
       type: "normal",
@@ -426,9 +540,14 @@ function renderCategory(idx) {
   const iconVal = cat.icon ? cat.icon : suggestedIconPath;
   const catIsPersonal = isPersonalType(cat.type);
 
-  // Valori del gradiente a due colori
-  const grad1 = (cat.gradient && cat.gradient[0]) ? cat.gradient[0] : "#008080";
-  const grad2 = (cat.gradient && cat.gradient[1]) ? cat.gradient[1] : "#005f5f";
+  // Colore base della materia (il gradiente delle card è derivato da questo)
+  const baseColor = baseColorOf(cat);
+  const swatchesHtml = CATEGORY_PALETTE.map(p =>
+    "<button type=\"button\" class=\"color-swatch" + (p.color === baseColor ? " selected" : "") + "\"" +
+      " data-color=\"" + p.color + "\" role=\"option\" aria-selected=\"" + (p.color === baseColor) + "\"" +
+      " title=\"" + escHtml(p.label + " — " + p.cats) + "\" aria-label=\"" + escHtml(p.label + " — " + p.cats) + "\"" +
+      " style=\"background:" + gradientCss(p.color) + "\"><i class=\"fa-solid fa-check\"></i></button>"
+  ).join("");
 
   settingsCard.innerHTML = 
     "<div class=\"category-settings-row\">" +
@@ -456,11 +575,22 @@ function renderCategory(idx) {
     "</div>" +
     "<div style=\"margin-top:14px\">" +
       "<div class=\"form-row\">" +
-        "<label>Gradiente Colore Materia (Inizio e Fine)</label>" +
-        "<div class=\"gradient-pickers\" style=\"display:flex; gap:10px; align-items:center\">" +
-          "<input type=\"color\" id=\"active-cat-grad1\" value=\"" + escHtml(grad1) + "\">" +
-          "<input type=\"color\" id=\"active-cat-grad2\" value=\"" + escHtml(grad2) + "\">" +
-          "<span style=\"font-size:0.72rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px\">Scegli i colori del gradiente per le schede del tabellone</span>" +
+        "<label>Colore Materia</label>" +
+        "<div class=\"color-picker-wrap\">" +
+          "<button type=\"button\" class=\"color-trigger\" id=\"active-cat-color-btn\" aria-haspopup=\"listbox\" aria-expanded=\"false\">" +
+            "<span class=\"color-trigger-swatch\" style=\"background:" + gradientCss(baseColor) + "\"></span>" +
+            "<span class=\"color-trigger-label\">" + escHtml(colorLabelFor(baseColor, cat)) + "</span>" +
+            "<i class=\"fa-solid fa-chevron-down\"></i>" +
+          "</button>" +
+          "<input type=\"hidden\" id=\"active-cat-color\" value=\"" + escHtml(baseColor) + "\">" +
+          "<div class=\"color-popover hidden\" id=\"active-cat-color-popover\" role=\"listbox\" aria-label=\"Colore materia\">" +
+            "<div class=\"color-grid\">" + swatchesHtml + "</div>" +
+            "<label class=\"color-custom\">" +
+              "<input type=\"color\" id=\"active-cat-color-custom\" value=\"" + escHtml(baseColor) + "\">" +
+              "<span>Colore personalizzato</span>" +
+            "</label>" +
+          "</div>" +
+          "<span class=\"color-hint\">Il colore base diventa un gradiente nelle schede del tabellone</span>" +
         "</div>" +
       "</div>" +
     "</div>" +
@@ -504,6 +634,47 @@ function renderCategory(idx) {
   iconPreview.addEventListener("load", () => iconPreview.classList.remove("broken"));
   iconInput.addEventListener("input", refreshIconPreview);
   refreshIconPreview();
+
+  // Tendina colore: griglia di colori precaricati + colore personalizzato
+  const colorWrap    = settingsCard.querySelector(".color-picker-wrap");
+  const colorBtn     = settingsCard.querySelector("#active-cat-color-btn");
+  const colorPopover = settingsCard.querySelector("#active-cat-color-popover");
+  const colorHidden  = settingsCard.querySelector("#active-cat-color");
+  const colorCustom  = settingsCard.querySelector("#active-cat-color-custom");
+  const colorSwatches = Array.from(settingsCard.querySelectorAll(".color-swatch"));
+
+  const setColorPopoverOpen = open => {
+    colorPopover.classList.toggle("hidden", !open);
+    colorBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  const applyColor = color => {
+    const c = normHex(color) || DEFAULT_CAT_COLOR;
+    colorHidden.value = c;
+    colorHidden.dataset.changed = "1";
+    colorCustom.value = c;
+    colorSwatches.forEach(sw => {
+      const on = sw.dataset.color === c;
+      sw.classList.toggle("selected", on);
+      sw.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    colorBtn.querySelector(".color-trigger-swatch").style.background = gradientCss(c);
+    colorBtn.querySelector(".color-trigger-label").textContent = colorLabelFor(c, cat);
+    // notifica il salvataggio automatico (gestore "input" su editorApp)
+    colorHidden.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  colorBtn.addEventListener("click", () => setColorPopoverOpen(colorPopover.classList.contains("hidden")));
+  colorSwatches.forEach(sw => sw.addEventListener("click", () => {
+    applyColor(sw.dataset.color);
+    setColorPopoverOpen(false);
+    colorBtn.focus();
+  }));
+  colorCustom.addEventListener("input", () => applyColor(colorCustom.value));
+  colorWrap.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !colorPopover.classList.contains("hidden")) {
+      setColorPopoverOpen(false);
+      colorBtn.focus();
+    }
+  });
 
   nameInput.addEventListener("input", () => {
     nameInput.value = nameInput.value.toUpperCase();
@@ -746,10 +917,14 @@ function saveCategoryFromForm(idx) {
     const sub = activeCatSubtitle.value.trim();
     if (sub) cat.subtitle = sub; else delete cat.subtitle;
   }
-  const grad1Input = document.getElementById("active-cat-grad1");
-  const grad2Input = document.getElementById("active-cat-grad2");
-  if (grad1Input && grad2Input) {
-    cat.gradient = [grad1Input.value, grad2Input.value];
+  const colorInput = document.getElementById("active-cat-color");
+  if (colorInput) {
+    cat.color = normHex(colorInput.value) || DEFAULT_CAT_COLOR;
+    // Il gradiente si ricalcola solo se l'utente ha scelto un colore (o manca):
+    // i JSON esistenti non vengono alterati dalla semplice modifica di una domanda.
+    if (colorInput.dataset.changed === "1" || !cat.gradient) {
+      cat.gradient = deriveGradient(cat.color);
+    }
   }
 
   cards.forEach((card, qi) => {
@@ -947,6 +1122,19 @@ if (editorApp) {
     updateExportButtonState();
   });
 }
+
+/* ── CHIUSURA TENDINA COLORE al click fuori ───────────────── */
+document.addEventListener("click", e => {
+  document.querySelectorAll(".color-picker-wrap").forEach(wrap => {
+    if (wrap.contains(e.target)) return;
+    const pop = wrap.querySelector(".color-popover");
+    const btn = wrap.querySelector(".color-trigger");
+    if (pop && !pop.classList.contains("hidden")) {
+      pop.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+  });
+});
 
 /* ── UTILS ─────────────────────────────────────────────────── */
 function escHtml(str) {
