@@ -25,6 +25,7 @@
   --gold-dark:   #b89a00;
   --correct:     #00c864;
   --wrong:       #e61e1e;
+  --info:        #3b9cff;
 
   --font-main:   'Antonio', 'Orbitron', Impact, sans-serif;
   --font-score:  'Orbitron', 'Antonio', monospace;
@@ -2332,6 +2333,10 @@ body::after {
 
 .rule-outcome.rule-wrong i {
   color: var(--wrong);
+}
+
+.rule-outcome.rule-info i {
+  color: var(--info);
 }
 
 .rule-outcome strong {
