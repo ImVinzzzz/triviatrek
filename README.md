@@ -72,7 +72,7 @@ python3 -m http.server 8080
 ## EDITOR DOMANDE
 
 - Apri `editor.html`
-- Password di accesso: chiedila a chi gestisce il progetto (è definita in `editor.js`; è solo una barriera lato client, non una vera protezione)
+- Password di accesso: chiedila a chi gestisce il progetto
 - Carica il JSON della missione (da `data/`) con "CARICA JSON"; all'apertura l'editor carica `data/quiz.json`
 - Modifica le domande nelle schede per materia
 - Clicca **ESPORTA DATI** per scaricare il JSON aggiornato; l'editor lo scrive sempre nel formato ufficiale (vedi «Formato dei JSON»), anche se il file caricato era in un formato precedente
