@@ -96,7 +96,8 @@ Al 4 dicembre 2026 è un prodotto giocabile con editor integrato, Fase II dei Pe
 - A fine partita viene calcolato il massimo numero di domande affrontate da un giocatore. Chi ne ha affrontate meno riceve 250 punti per ciascun turno mancante.
 - In caso di parità al primo posto, vengono mostrati tutti i vincitori.
 - Fase II (quiz con Personal Topic abbinati ai concorrenti): una card per concorrente, domande da 500, 1000, 1500 e 2000 punti in `topic1.json`; il turno non ruota (sezione 13).
-- Bonus perfetto in Fase II: +500 punti a chi risponde correttamente a tutte e 4 le domande della propria card (sezione 14).
+- Bonus perfetto in Fase II: +500 punti a chi risponde correttamente a tutte e 4 le domande della propria card (sezione 14); dal 4 dicembre 2026 (sera) il popup è persistente e si chiude con un clic (sezione 22).
+- Doppia conferma della risposta (Fase I e II): primo clic = risposta arancione, secondo clic sulla stessa = conferma e punti (sezione 22).
 - Jolly: un solo uso per giocatore, solo in Fase I, elimina a caso una risposta sbagliata e non modifica i punteggi (sezione 16).
 - Alla risposta, nelle categorie Blind e Personal Topic il popup diventa tutto verde o rosso e resta visibile 4 secondi (2,5 per le altre).
 
@@ -170,12 +171,12 @@ Verifiche del 4 dicembre 2026 (browser di prova Playwright, descritte nella sezi
 14. **Foto dei Personal Topic su URL esterni** (`ussafrodite.vercel.app`): valutare di copiarle in locale per non dipendere dall'altro sito.
 15. *Risolto il 4 dicembre 2026* (sezione 17): **editor** senza controlli sui punteggi duplicati nella stessa materia. Ora l'editor avvisa con conferma e il gioco riconosce le domande per posizione (`catId_indice`), non per punteggio.
 
-**Nota del 4 dicembre 2026 sui dati dei quiz.** L'utente segnala di aver fatto per errore modifiche di prova ai quiz senza ripristinare i contenuti corretti, e che li ripristinerà a mano. Fino ad allora il contenuto dei JSON in `data/` va considerato da verificare e **non va modificato** (domande, risposte, punteggi, immagini) senza chiederglielo; per il confronto la nota «Domande MM.AAAA» del vault resta il riferimento. Conteggi attuali rilevati il 4 dicembre: `quiz.json` 9 categorie e 26 domande, `giuliano.json` 16 e 48, `afrodite-2.json` 12 e 35, `giuliano2.json` 18 e 54, `topic1.json` 14 e 47 (corrispondono alla tabella della sezione 4). Le modifiche del 4 dicembre ai file `data/*.json` sono solo di formato (sezione 17: `type`, percorsi relativi, `isNew` tolto, 13 immagini di `quiz.json` riassegnate).
+**Nota del 4 dicembre 2026 sui dati dei quiz. *Risolta*: l'utente ha dato per risolta la criticità 14 nella sera del 4 dicembre.** Era la nota sul ripristino a mano dei quiz modificati per errore durante dei test. Al momento della chiusura i file in `data/` risultano non modificati dopo le 16:34 del 4 dicembre (le ultime modifiche sono di formato, fatte da Claude, sezione 17): se i quiz corretti sono in un'altra copia, vanno sostituiti ai file di `data/` e confrontati con questi conteggi: `quiz.json` 9 categorie e 26 domande, `giuliano.json` 16 e 48, `afrodite-2.json` 12 e 35, `giuliano2.json` 18 e 54, `topic1.json` 14 e 47 (corrispondono alla tabella della sezione 4). Il riferimento per i contenuti resta la nota «Domande MM.AAAA» del vault. Per prudenza il contenuto dei JSON non si modifica senza chiedere (domande, risposte, punteggi, immagini).
 
 ## 9. Piano consigliato per la prossima sessione
 
 1. Leggere questo rapporto (sezioni 8, 12 e 17) e controllare lo stato dei file prima di fare modifiche.
-2. Aspettare che l'utente abbia ripristinato a mano i quiz corretti in `data/` (nota della sezione 8) prima di toccare i contenuti dei JSON.
+2. I quiz in `data/` sono stati dati per ripristinati dall'utente (criticità 14 risolta, nota della sezione 8): non toccarne comunque i contenuti senza chiedere.
 3. Collaudo a schermo con 6 giocatori e da telefono: setup con anteprima Fase II, una partita con Jolly, salvataggio e ripresa, schermata finale con trofeo.
 4. Pubblicazione: collegare la cartella al repository GitHub `triviatrek` (con GitHub Desktop), controllare che `_archivio/` e i file di sistema restino fuori e fare il push per aggiornare Vercel (punto 12 della sezione 8, messo da parte dall'utente).
 5. Se serve, salvare nel progetto uno smoke test automatico (punto 10) con le prove già usate: avvio, domanda per ogni tipo di categoria, Jolly, compensazione, salvataggio e ripresa.
@@ -197,12 +198,12 @@ Per l'editor: aprire `http://localhost:8080/editor.html` (la password è in `edi
 ## 11. Prompt per una nuova chat
 
 ```text
-Sto continuando il progetto Trivia Trek nella cartella del progetto corrente. Leggi prima PROGETTO_RAPPORTO_CONTINUAZIONE.md e poi verifica i file effettivamente presenti, senza assumere che la cronologia Git sia disponibile. Riprendi dal piano della sezione 9, partendo dai punti aperti della sezione 8 e dal registro delle sezioni 17 e 18: collaudo con 6 giocatori e da telefono, collegamento a Git e pubblicazione su Vercel, smoke test automatico, rifiniture. Non modificare il contenuto dei quiz in `data/` (l'utente deve ripristinare a mano alcune modifiche di prova) e sistema le incoerenze dei JSON solo dopo aver verificato l'intento dei dati. Mantieni la grafica e le regole esistenti, non sovrascrivere modifiche non correlate, esegui controlli di sintassi e una verifica funzionale proporzionata alle modifiche. Alla fine aggiorna il rapporto con cosa è stato fatto, cosa resta aperto e come riprendere il lavoro.
+Sto continuando il progetto Trivia Trek nella cartella del progetto corrente. Leggi prima PROGETTO_RAPPORTO_CONTINUAZIONE.md e poi verifica i file effettivamente presenti, senza assumere che la cronologia Git sia disponibile. Riprendi dal piano della sezione 9, partendo dai punti aperti della sezione 8 e dal registro delle sezioni 17 e 18: collaudo con 6 giocatori e da telefono, collegamento a Git e pubblicazione su Vercel, smoke test automatico, rifiniture. Non modificare il contenuto dei quiz in `data/` (la criticità 14, ripristino dei quiz, è stata data per risolta dall'utente il 4 dicembre) e sistema le incoerenze dei JSON solo dopo aver verificato l'intento dei dati. Mantieni la grafica e le regole esistenti, non sovrascrivere modifiche non correlate, esegui controlli di sintassi e una verifica funzionale proporzionata alle modifiche. Alla fine aggiorna il rapporto con cosa è stato fatto, cosa resta aperto e come riprendere il lavoro.
 ```
 
 ## 12. Nota di continuità
 
-Il punto di partenza più sicuro per la prossima chat, al 4 dicembre 2026: `topic1.json` è la missione corrente («Topic1 - Novembre 2026», la prima del menu, domande uguali a quelle della nota «Domande 11.2026» del vault, con il JSON come riferimento), `giuliano.json` e `giuliano2.json` sono le missioni complete più strutturate, `afrodite-2.json` la missione USS Afrodite e `quiz.json` una demo da completare. I tre problemi ad alta priorità del 22 ottobre sono risolti, così come buona parte delle criticità dell'analisi del 3 dicembre (sezione 17). Attenzione: l'utente deve ripristinare a mano alcuni quiz modificati per errore durante dei test; non toccare il contenuto di `data/*.json` finché non lo conferma (nota della sezione 8). Il codice di gioco ed editor e la documentazione sono invece allineati allo stato attuale.
+Il punto di partenza più sicuro per la prossima chat, al 4 dicembre 2026: `topic1.json` è la missione corrente («Topic1 - Novembre 2026», la prima del menu, domande uguali a quelle della nota «Domande 11.2026» del vault, con il JSON come riferimento), `giuliano.json` e `giuliano2.json` sono le missioni complete più strutturate, `afrodite-2.json` la missione USS Afrodite e `quiz.json` una demo da completare. I tre problemi ad alta priorità del 22 ottobre sono risolti, così come buona parte delle criticità dell'analisi del 3 dicembre (sezione 17). Il ripristino dei quiz modificati per errore durante dei test (criticità 14) è stato dato per risolto dall'utente; il contenuto di `data/*.json` non si modifica comunque senza chiedere (nota della sezione 8). Il codice di gioco ed editor e la documentazione sono invece allineati allo stato attuale.
 
 ## 13. Aggiornamento del 24 ottobre 2026
 
@@ -340,7 +341,7 @@ Analisi completa di codice, dati e asset: la logica di punteggio di `script.js` 
 
 ### Rapporto corretto (criticità 13)
 - Riletto per intero e riallineato allo stato attuale: sezioni 2 (stato e funzionalità), 3 (tabella dei file con `vendor/`, `_archivio/`, `README.md`, `.gitignore`, `.vercelignore`), 4, 6, 7 (verifiche del 4 dicembre), 8 (punti risolti segnati con la data, nuova nota sui quiz), 9 (piano della prossima sessione riscritto), 11 (prompt per una nuova chat) e 12 (nota di continuità). Le sezioni 13-16 restano come registro storico, con note *Superato* o *Aggiornamento* dove un punto è cambiato. Corretta una virgola mancante nella sezione 17.
-- **Quiz da ripristinare a mano**: l'utente ha segnalato di aver fatto per errore modifiche di prova ai quiz senza ripristinare quelli corretti, e di volerli ripristinare lui. La criticità 14 dell'analisi è stata quindi saltata e il contenuto di `data/*.json` non va toccato senza chiedergli conferma (nota in sezione 8). I conteggi rilevati il 4 dicembre coincidono con la tabella della sezione 4.
+- **Quiz da ripristinare a mano**: l'utente ha segnalato di aver fatto per errore modifiche di prova ai quiz senza ripristinare quelli corretti, e di volerli ripristinare lui. La criticità 14 dell'analisi è stata quindi saltata e il contenuto di `data/*.json` non va toccato senza chiedergli conferma (nota in sezione 8). I conteggi rilevati il 4 dicembre coincidono con la tabella della sezione 4. *Aggiornamento, 4 dicembre 2026, sera: criticità 14 data per risolta dall'utente (vedi sezione 21).*
 
 ### Accessibilità (criticità 15)
 - **Dialoghi**: `role="dialog"`, `aria-modal="true"` e `aria-labelledby` aggiunti ai popup `#popup-players` (titolo `#players-title`) e `#popup-question` (titolo `#q-category-label`, descrizione `#q-text`); `#popup-rules` li aveva già. `#q-result-msg` ha `role="status"`; i pulsanti di risposta hanno `type="button"` e `aria-keyshortcuts`; `#splash-clickable` è un pulsante raggiungibile con Tab (`role="button"`, `tabindex="0"`).
@@ -378,3 +379,65 @@ Analisi completa di codice, dati e asset: la logica di punteggio di `script.js` 
 - **Blocco**: `beginGame()` controlla all'inizio, prima di scaricare la missione; se ci sono doppioni mette il focus sul primo campo doppio e restituisce `false`, quindi `guardedStart()` riattiva ENGAGE. La ripresa di una partita salvata non è toccata.
 - **File**: `index.html` (`#players-dup-msg`), `style.css` (`.player-name-input.dup`, `.players-dup-msg`), `script.js`.
 - **Prove (Playwright, 15)**: nessun avviso all'apertura; stesso nome con maiuscole diverse, con spazi ai bordi e con accenti diversi; nomi diversi senza avviso; ENGAGE con doppioni non scarica nessun file `data/`, la finestra resta aperta, nessun alert, ENGAGE riattivato e focus sul primo campo doppio; correzione che toglie l'avviso; campo vuoto contro il nome suggerito; due coppie di doppioni con elenco dei due nomi; cambio del numero di giocatori; partita regolare con nomi diversi; nessun errore JS. Rieseguite senza differenze le suite precedenti: 12/12, 11/11, 23/23 e partita completa. Schermata di controllo nel vault (`Media/2026-12-04 Avviso nomi doppi nel setup.png`).
+
+## 21. Stato delle criticità dell'analisi del 3 dicembre 2026 (riepilogo del 4 dicembre, sera)
+
+La numerazione è quella della tabella dell'analisi (nella chat del 3 dicembre); il testo originale della tabella non era più disponibile al momento del riepilogo, quindi i temi sono ricostruiti dalle richieste dell'utente, dal vault e da questo rapporto. Non è la numerazione dei punti della sezione 8, che è più vecchia.
+
+| N. | Tema | Stato |
+|---:|---|---|
+| 1 | Immagine mancante nascosta | risolta |
+| 2 | Menu missioni riordinato | risolta |
+| 3 | Anteprima Fase II nel setup | risolta |
+| 4 | Prove a schermo (partita vera) | **parziale**: `topic1.json` provata dall'utente; restano 6 giocatori e telefono |
+| 5 | Git/GitHub per pubblicare su Vercel | **messa da parte** dall'utente |
+| 6 | Salvataggio automatico e ripresa | risolta |
+| 7 | Mescolamento delle risposte | **messa da parte** dall'utente |
+| 8 | Duplicati e orfane in `img_quiz` | risolta |
+| 9 | JSON normalizzati (`type`, percorsi relativi) | risolta |
+| 10 | Validazione dell'editor e chiave per indice | risolta |
+| 11 | Font Awesome e Google Fonts in locale | risolta |
+| 12 | Doppio clic su ENGAGE e controllo dei dati | risolta |
+| 13 | Rapporto corretto | risolta |
+| 14 | Quiz modificati per errore da ripristinare | **risolta** (data per risolta dall'utente il 4 dicembre, sera) |
+| 15 | Accessibilità: dialoghi, focus, tastiera | risolta; **residui** (contrasto, screen reader, editor da tastiera) |
+| 16 | Peso degli asset e meta tag | risolta; **residuo** `og:image` |
+| 17 | Password fuori da README e rapporto | risolta |
+| 18 | Nomi dei giocatori doppi | risolta |
+
+### Note sui punti aperti
+
+**4 – Prove a schermo con 6 giocatori e da telefono.** *Perché è critico*: le prove automatiche girano su desktop con un browser di prova; non coprono il tocco, l'audio sui telefoni (parte solo dopo un gesto e i browser mobili spesso ignorano `preload`), la barra dei punteggi con 6 nomi da 14 caratteri, il setup alto (reso scorrevole ma verificato solo con finestre simulate) e la resa su proiettore o TV. Un difetto del genere si scopre davanti ai concorrenti. *Soluzione*: prova di circa 15 minuti: Safari su iPhone e Chrome su Android, verticale e orizzontale; 6 giocatori con nomi lunghi; una Fase I breve con Jolly e una domanda per ogni tipo (normale, Riskio, Blind); salvataggio e ripresa dopo ricarica; Fase II con `topic1.json`; schermata finale con trofeo. Prima con la modalità dispositivo del browser, poi su un telefono vero (serve per audio e tocco); annotare l'esito nel rapporto.
+
+**5 – Git e pubblicazione.** *Perché è critico*: la cartella non ha cronologia né copia di sicurezza; lo ha mostrato proprio la criticità 14, perché i quiz modificati per errore non si ripristinano con un comando. Inoltre le modifiche del 3 e 4 dicembre (diverse decine) non sono annullabili, e il sito su Vercel può non coincidere con la cartella locale. *Soluzione*: GitHub Desktop, «Add existing repository» e collegamento al repository `triviatrek`; controllare `.gitignore` e `.vercelignore` (`_archivio/` resta fuori); primo commit «stato del 4 dicembre 2026» e push; collegare il progetto Vercel al repository per la pubblicazione automatica a ogni push; un tag per ogni mese di quiz (per esempio `quiz-2026-12`) per tornare indietro. Attenzione: la password dell'editor è in `editor.js` e finirebbe nella cronologia, quindi repository privato oppure vedere il punto sull'editor più sotto.
+
+**7 – Mescolamento delle risposte.** *Perché è critico*: in `giuliano.json` la A è corretta in 47 domande su 48; chi se ne accorge gioca «sempre A», la classifica perde senso e il Jolly vale meno. Va però pesato che l'utente scrive spesso risposte sbagliate spiritose, quindi un ordine può essere voluto. *Soluzione*: preferibile un pulsante nell'editor «Mescola le risposte» (per materia o per file, con anteprima e annulla): i dati restano la fonte unica e salvataggio, ripresa, tasti A/B/C e Jolly continuano a funzionare. Alternativa nel gioco: mescolamento deterministico all'apertura della domanda (seme da id materia e indice), con rimappatura della lettera corretta; richiede un'opzione per escludere le domande con frasi come «tutte le precedenti». In entrambi i casi si toccano i contenuti dei quiz: da concordare con l'utente.
+
+**15 (residui) – Contrasto, screen reader, editor da tastiera.** *Perché è critico*: contrasti misurati sul fondo `#0a0a0f`: teal `#008080` 4,1:1 (etichette piccole come «NUMERO PARTECIPANTI»), rosso `--wrong` 4,3:1 (avviso dei nomi doppi, «NESSUN CONCORRENTE»), segnaposto dei campi 2,1:1; per il testo piccolo la soglia WCAG AA è 4,5:1. Lilla 9,6, ciano 12, oro 14, verde 8,9 e azzurro 6,9 vanno bene. In sala, con un proiettore, i colori scuri sbiadiscono più che a casa. Con uno screen reader punteggi e turno non vengono annunciati (nessuna `aria-live`) e l'ordine di lettura della barra dei punteggi non è verificato; nell'editor il riordino con le frecce c'è, ma griglia dei colori, schede delle materie e campi non sono provati da tastiera. *Soluzione*: schiarire solo il testo piccolo (teal verso `#20a0a0` ≈ 6,2:1, rosso verso `#ff5a5a` ≈ 6,5:1, segnaposto al 50% ≈ 5,1:1) lasciando invariati gli sfondi LCARS; `aria-live="polite"` sul banner del turno e sull'aggiornamento dei punteggi, barra dei punteggi come elenco; prova con NVDA o VoiceOver; nell'editor ordine di tabulazione, `label` su ogni campo e `aria-selected` sulle schede. Il contrasto dà un beneficio visibile subito, il resto serve solo se qualcuno lo userà.
+
+**16 (residuo) – `og:image`.** *Perché è critico*: senza immagine l'anteprima del link nelle chat (WhatsApp, Telegram) è povera o assente, proprio il canale con cui si condivide il sito ai concorrenti. *Soluzione*: creare un'immagine 1200x630 px con il logo LCARS, salvarla come `img/og.png`, aggiungere `og:image` con URL assoluto (`https://triviatrek.vercel.app/img/og.png`), `og:image:width`, `og:image:height`, `og:image:alt` e passare `twitter:card` a `summary_large_image`; poi controllare l'anteprima incollando il link in una chat. Verificare anche che `og:url` sia il dominio reale.
+
+### Altri punti aperti emersi dall'analisi (senza numero nella tabella; numerazione del rapporto, sezione 8)
+- **Smoke test non salvato** (punto 10): gli script Playwright usati oggi (salvataggio, avvio protetto, tastiera, nomi doppi, partita completa) sono nella sessione e andranno persi; ogni modifica futura a `script.js` (punteggi, compensazione, bonus +500, Fase II) si può rompere senza accorgersene. Soluzione: cartella `tests/` nel progetto (esclusa da `.vercelignore`) con gli script e un comando unico per rieseguirli con il server locale.
+- **Demo `quiz.json` e refusi** (punti 6 e 8): 23 domande su 26 sono segnaposto e ci sono tre «Doamnda»; la demo è nel menu come «Generico (demo)» e potrebbe essere scelta per sbaglio dal vivo. Soluzione: toglierla dal menu di pubblicazione (o tenerla solo per l'editor) e correggere i refusi, previo consenso perché sono contenuti di un quiz.
+- **Password dell'editor lato client** (punto 9): è leggibile in `editor.js` da chiunque apra il sito. L'impatto è basso, perché l'editor non scrive sul server (esporta un file da scaricare). Soluzione: non pubblicare `editor.html`, `editor.js` ed eventuali file collegati (`.vercelignore`) e usarlo in locale, oppure attivare la protezione con password di Vercel. Se la password è già stata pubblicata, resta nella cronologia di Git.
+- **Foto dei Personal Topic su URL esterni** (punto 14 del rapporto): dipendono da `ussafrodite.vercel.app`; se il sito non risponde l'immagine viene nascosta (criticità 1), quindi non è bloccante. Soluzione: copiarle in locale solo per i quiz ancora da giocare; i JSON già giocati restano archivio.
+- **Dato da verificare con l'utente**: in `giuliano.json`, VULCANO domanda 2, ha tre opzioni identiche (forse una battuta); l'editor ora la segnala come avviso.
+
+## 22. Aggiornamento del 4 dicembre 2026 (sera): doppia conferma e bonus perfetto persistente
+
+### Doppia conferma delle risposte (Fase I e Fase II)
+- **Richiesta**: evitare risposte date per errore. Primo clic: la riga si accende in arancio; cliccando un'altra riga si accende la nuova e si spegne la prima; secondo clic sulla riga arancione: si assegnano i punti come di consueto e si va avanti.
+- `script.js`: nuova `onAnswerClick(btn)`, collegata ai tre pulsanti in `openQuestion()` al posto della chiamata diretta a `handleAnswer()`. Gestisce la classe `.selected` (con `aria-pressed`); se il pulsante è già `.selected` chiama `handleAnswer()`. `openQuestion()` azzera la selezione a ogni domanda; `handleAnswer()` la toglie prima di mostrare verde/rosso; `useJoker()` la toglie se elimina proprio la riga evidenziata.
+- Vale per tutte le tipologie e per i tasti `A`, `B`, `C` (due pressioni della stessa lettera); gli altri tasti e il Jolly non cambiano.
+- `style.css`: `.q-answer-btn.selected` (sfondo e bordo `--orange`, lettera arancione, alone), con precedenza sull'hover verde acqua.
+
+### Bonus perfetto persistente (Fase II)
+- **Richiesta**: il popup «BONUS PERFETTO» deve restare finché non lo si clicca; il clic fa passare alla card successiva.
+- `script.js`: `showPhase2BonusToast(nome, onDismiss)` non ha più timer di chiusura; richiama `onDismiss` una sola volta al clic (o a `Invio`/`Spazio`). `applyPhase2PerfectBonus(entry, onDismiss)` lo inoltra. In `onPhase2AnswerDone()` la card successiva (o `showGameOver()` se era l'ultima) parte solo alla chiusura del popup; senza bonus restano i ritardi di prima (900 ms, 1200 ms per l'ultima card). Tolto il ritardo extra di 3200 ms.
+- Ripresa dopo ricarica (`resumeSavedGame`): se resta da assegnare un bonus, il popup compare e la ripresa prosegue al clic (`continueResume()`). Un bonus già assegnato e salvato (`phase2Perfect`) non ricompare.
+- `style.css`: il popup ora è cliccabile (`cursor: pointer`, niente `pointer-events: none`), con scritta «Clicca per continuare» lampeggiante (`.p2b-hint`) e anello di focus; è un `role="button"` con `tabindex="0"`.
+- `index.html` (regolamento: turni, bonus perfetto) e `README.md` (nuova sezione «Doppia conferma», bonus, tastiera) aggiornati.
+
+### Prove (Playwright, cartella di prova fuori dal progetto, missione di 3 materie)
+Primo clic = riga arancione senza punti; secondo clic su un'altra riga = arancione spostato; conferma = verde e punti assegnati una sola volta; tasti `A`/`B` due volte; Jolly che elimina la riga evidenziata; Fase II con due card da 4 su 4: popup ancora presente dopo 6 s, un clic porta alla card successiva, sull'ultima card il popup resta e `Invio` porta alla schermata finale con i punteggi giusti (500+1000+1500+2000+500 di bonus); nessun errore JS. Non provate: telefono (tocco) e ricarica con bonus in sospeso.

@@ -177,6 +177,15 @@ Se aggiungi un audio grosso che non serve subito, usa `preload="metadata"` e agg
 | Risposta errata — Personal Topic | Nessuna penalità per il giocatore di turno; tutti gli **altri** +250 punti (indipendentemente dal valore della domanda) |
 | Fase II — 4 risposte corrette su 4 nel proprio Personal Topic | Il titolare della card guadagna **+500 punti** di bonus (una sola volta) |
 
+### Doppia conferma della risposta (Fase I e Fase II)
+Per evitare clic accidentali, ogni risposta si dà in due tempi:
+
+1. Il **primo clic** su una risposta la accende in **arancio** (classe `.selected`, `aria-pressed="true"`); i punti non vengono toccati.
+2. Un clic su **un'altra risposta** accende quella nuova e spegne la prima.
+3. Il **secondo clic sulla risposta arancione** la conferma: da lì si procede come sempre (verde/rosso, assegnazione dei punti, chiusura del popup, passaggio di turno).
+
+Vale in tutte le tipologie (normale, Riskio, Blind, Personal Topic) e con i tasti `A`, `B`, `C` (due pressioni). Se il Jolly elimina la risposta evidenziata, l'arancio viene tolto. Implementazione: `onAnswerClick()` in `script.js` (la conferma chiama `handleAnswer()`); stile `.q-answer-btn.selected` in `style.css`.
+
 ### Jolly (solo Fase I)
 Ogni giocatore ha a disposizione **un solo jolly per partita**, utilizzabile nella **Fase I** (se il quiz non prevede la Fase II, in tutta la partita).
 
@@ -222,9 +231,9 @@ Se un quiz contiene almeno un Personal Topic la partita si svolge in due fasi:
 4. Le card si susseguono con uno scorrimento laterale **dall'ultimo al primo della classifica provvisoria**: chi era in testa risponde per ultimo. Ogni concorrente risponde solo alle domande della propria card.
 5. Esaurite tutte le card si passa alla classifica definitiva con il podio.
 
-**Bonus perfetto (Fase II)**: il concorrente che risponde correttamente a **tutte e 4 le domande** della propria card guadagna **+500 punti extra**. Il bonus si somma ai punti delle singole risposte, viene assegnato subito dopo l'ultima risposta della card (con un messaggio a schermo che resta visibile circa 3 secondi prima di passare alla card successiva) ed è assegnato una sola volta per concorrente. Vale solo per i Personal Topic con esattamente 4 domande: con 2 o 3 domande non è previsto. Basta una sola risposta errata per perderlo.
+**Bonus perfetto (Fase II)**: il concorrente che risponde correttamente a **tutte e 4 le domande** della propria card guadagna **+500 punti extra**. Il bonus si somma ai punti delle singole risposte, viene assegnato subito dopo l'ultima risposta della card (con un popup **persistente**: resta a schermo finché non lo si clicca, o si preme `Invio` o `Spazio`, e solo allora si passa alla card successiva o alla classifica finale) ed è assegnato una sola volta per concorrente. Vale solo per i Personal Topic con esattamente 4 domande: con 2 o 3 domande non è previsto. Basta una sola risposta errata per perderlo.
 
-Implementazione: `script.js` conta le risposte corrette in Fase II nel campo `p2Correct` di ogni giocatore; al termine della card `onPhase2AnswerDone()` chiama `applyPhase2PerfectBonus()`. I valori sono nelle costanti `PHASE2_PERFECT_QUESTIONS` (4) e `PHASE2_PERFECT_BONUS` (500) in cima al file; lo stile del messaggio (`.phase2-bonus-toast`) è in `style.css`.
+Implementazione: `script.js` conta le risposte corrette in Fase II nel campo `p2Correct` di ogni giocatore; al termine della card `onPhase2AnswerDone()` chiama `applyPhase2PerfectBonus()`. I valori sono nelle costanti `PHASE2_PERFECT_QUESTIONS` (4) e `PHASE2_PERFECT_BONUS` (500) in cima al file; lo stile del messaggio (`.phase2-bonus-toast`) è in `style.css`. `showPhase2BonusToast(nome, onDismiss)` non ha più timer: richiama `onDismiss` (card successiva o `showGameOver()`) solo alla chiusura. Se la pagina viene ricaricata dopo l'ultima risposta di una card, anche la ripresa aspetta il clic sul popup.
 
 **Anteprima nel setup**: nella finestra di imbarco, sotto la scelta della missione, compare il riquadro «FASE II • PERSONAL TOPIC» con l'elenco degli argomenti della missione e, per ciascuno, ✓ + nome del concorrente abbinato oppure ✗ «nessun concorrente». Il messaggio in fondo dice se la Fase II parte (con tutti gli argomenti o solo con alcuni) o se non parte perché nessun nome coincide. Il nome del concorrente e il segno ✓/✗ stanno in due colonne a destra, così i segni sono tutti allineati. Il riquadro si aggiorna mentre si scrivono i nomi; i nomi lasciati vuoti contano coi valori predefiniti (April, Pike, …), che non coincidono con nessun argomento.
 
@@ -267,9 +276,9 @@ Il gioco si può condurre anche da tastiera. Le scorciatoie valgono solo mentre 
 
 | Tasto | Effetto |
 |---|---|
-| `A`, `B`, `C` | sceglie la risposta corrispondente (una sola volta: dopo la risposta i tasti non fanno più nulla) |
+| `A`, `B`, `C` | evidenzia in arancio la risposta corrispondente; una seconda pressione della stessa lettera la conferma (doppia conferma, vedi sopra); dopo la risposta i tasti non fanno più nulla |
 | `J` | usa il Jolly del giocatore di turno (nascosto in Fase II; già usato = nessun effetto) |
-| `Invio` o `Spazio` | dalla splash avvia il setup; in Fase II gira il logo e mostra la prima card |
+| `Invio` o `Spazio` | dalla splash avvia il setup; in Fase II gira il logo e mostra la prima card; sul popup «Bonus perfetto» lo chiude |
 | `Esc` | chiude il regolamento e riporta il focus al pulsante REGOLAMENTO |
 | `Tab` / `Maiusc+Tab` | scorre solo i pulsanti del popup aperto, senza finire sul tabellone sotto |
 

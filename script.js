@@ -906,7 +906,8 @@ function openQuestion(cat, q) {
   // Reset buttons
   const answerBtns = document.querySelectorAll('.q-answer-btn');
   answerBtns.forEach(btn => {
-    btn.classList.remove('correct', 'wrong', 'eliminated');
+    btn.classList.remove('correct', 'wrong', 'eliminated', 'selected');
+    btn.removeAttribute('aria-pressed');
     btn.disabled = false;
   });
 
@@ -919,7 +920,7 @@ function openQuestion(cat, q) {
   answerBtns.forEach(btn => {
     const newBtn = btn.cloneNode(true);
     btn.parentNode.replaceChild(newBtn, btn);
-    newBtn.addEventListener('click', () => handleAnswer(newBtn.dataset.ans));
+    newBtn.addEventListener('click', () => onAnswerClick(newBtn));
   });
 
   // Restore option texts after clone
@@ -969,11 +970,31 @@ function useJoker() {
 
   const target = candidates[Math.floor(Math.random() * candidates.length)];
   target.classList.add('eliminated');
+  target.classList.remove('selected');
+  target.removeAttribute('aria-pressed');
   target.disabled = true;
 
   player.jollyUsed = true;
   updateJokerButton();
   updatePlayerDisplays();
+}
+
+/* Doppia conferma (Fase I e Fase II): il primo clic evidenzia la risposta in arancio,
+   un clic su un'altra risposta sposta l'evidenziazione, il secondo clic sulla risposta
+   già evidenziata la conferma e assegna i punti. Vale anche per i tasti A, B e C
+   (due pressioni consecutive sulla stessa lettera). */
+function onAnswerClick(btn) {
+  if (!btn || btn.disabled || !state.currentQ) return;
+  if (btn.classList.contains('selected')) {
+    handleAnswer(btn.dataset.ans);
+    return;
+  }
+  document.querySelectorAll('.q-answer-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.removeAttribute('aria-pressed');
+  });
+  btn.classList.add('selected');
+  btn.setAttribute('aria-pressed', 'true');
 }
 
 function handleAnswer(chosen) {
@@ -1007,6 +1028,8 @@ function handleAnswer(chosen) {
   // Disable all buttons
   document.querySelectorAll('.q-answer-btn').forEach(btn => {
     btn.disabled = true;
+    btn.classList.remove('selected');
+    btn.removeAttribute('aria-pressed');
     if (btn.dataset.ans === correct) btn.classList.add('correct');
     else if (btn.dataset.ans === chosen && !isCorrect) btn.classList.add('wrong');
   });
@@ -1406,24 +1429,26 @@ function onPhase2AnswerDone() {
   const done = entry.cat.questions.every((q, qi) => isAnswered(entry.cat, qi));
   if (!done) return;
 
-  // Bonus "en plein": 4 domande su 4 corrette nel proprio Personal Topic
-  const perfect = applyPhase2PerfectBonus(entry);
-  saveGame();
-  const extraDelay = perfect ? 3200 : 0; // tempo per leggere il messaggio del bonus
-
-  if (state.phase2Pos < state.phase2Queue.length - 1) {
-    setTimeout(() => {
+  const isLast = state.phase2Pos >= state.phase2Queue.length - 1;
+  const goNext = () => {
+    if (!isLast) {
       state.phase2Pos++;
       renderPhase2Card(true);
-    }, 900 + extraDelay);
-  } else {
-    setTimeout(showGameOver, 1200 + extraDelay);
-  }
+    } else {
+      showGameOver();
+    }
+  };
+
+  // Bonus "en plein": 4 domande su 4 corrette nel proprio Personal Topic.
+  // Il popup resta a schermo finché non lo si clicca: solo allora si passa avanti.
+  const perfect = applyPhase2PerfectBonus(entry, goNext);
+  saveGame();
+  if (!perfect) setTimeout(goNext, isLast ? 1200 : 900);
 }
 
 /* Assegna +500 punti al titolare della card se ha risposto correttamente a tutte
    e 4 le domande del proprio Personal Topic. Restituisce true se il bonus è stato assegnato. */
-function applyPhase2PerfectBonus(entry) {
+function applyPhase2PerfectBonus(entry, onDismiss) {
   const { cat, playerIndex } = entry;
   const player = state.players[playerIndex];
   if (!player || state.phase2Perfect[playerIndex]) return false;
@@ -1435,23 +1460,46 @@ function applyPhase2PerfectBonus(entry) {
   player.p2Bonus = PHASE2_PERFECT_BONUS;
   updatePlayerDisplays();
   playAudio('ok');
-  showPhase2BonusToast(player.name);
+  showPhase2BonusToast(player.name, onDismiss);
   return true;
 }
 
-function showPhase2BonusToast(playerName) {
+/* Popup "BONUS PERFETTO": persistente. Si chiude con un clic (o Invio / Spazio) e solo
+   allora viene chiamato onDismiss, che porta alla card successiva o alla classifica finale. */
+function showPhase2BonusToast(playerName, onDismiss) {
   const stage = $('screen-phase2');
-  if (!stage) return;
+  if (!stage) { if (onDismiss) onDismiss(); return; }
   const toast = document.createElement('div');
   toast.className = 'phase2-bonus-toast';
+  toast.setAttribute('role', 'button');
+  toast.setAttribute('tabindex', '0');
+  toast.setAttribute('aria-label', 'Bonus perfetto: clicca per continuare');
   toast.innerHTML = `
     <div class="p2b-title"><i class="fa-solid fa-star"></i> BONUS PERFETTO <i class="fa-solid fa-star"></i></div>
     <div class="p2b-text">${escHtml(playerName)} ha risposto correttamente a tutte e ${PHASE2_PERFECT_QUESTIONS} le domande!</div>
     <div class="p2b-points">+${PHASE2_PERFECT_BONUS.toLocaleString('it-IT')} PUNTI</div>
+    <div class="p2b-hint">Clicca per continuare</div>
   `;
   stage.appendChild(toast);
-  setTimeout(() => toast.classList.add('p2b-out'), 2700);
-  setTimeout(() => toast.remove(), 3200);
+  toast.focus({ preventScroll: true });
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey, true);
+    toast.classList.add('p2b-out');
+    setTimeout(() => toast.remove(), 500);
+    if (onDismiss) onDismiss();
+  };
+  const onKey = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation();
+    close();
+  };
+  toast.addEventListener('click', close);
+  document.addEventListener('keydown', onKey, true);
 }
 
 function showGameOver() {
@@ -1693,22 +1741,27 @@ function restorePhase2() {
   }
 
   // Se la ricarica è avvenuta dopo l'ultima risposta di una card, il bonus perfetto va comunque assegnato
+  // (il popup resta a schermo fino al clic, poi la ripresa prosegue dalla card successiva)
   const isDone = e => e.cat.questions.every((q, qi) => isAnswered(e.cat, qi));
-  let pos = Math.max(0, state.phase2Pos);
-  let extraDelay = 0;
-  while (pos < state.phase2Queue.length && isDone(state.phase2Queue[pos])) {
-    if (applyPhase2PerfectBonus(state.phase2Queue[pos])) extraDelay = 3200;
-    pos++;
-  }
-  if (pos >= state.phase2Queue.length) {
-    setTimeout(showGameOver, 1200 + extraDelay);
-    return;
-  }
-  state.phase2Pos = pos;
-  $('phase2-hint').classList.add('hidden');
-  renderPhase2Card(false);
-  flipper.classList.add('flipped');
-  $('phase2-players').classList.remove('hidden');
+  const continueResume = startPos => {
+    let pos = startPos;
+    while (pos < state.phase2Queue.length && isDone(state.phase2Queue[pos])) {
+      const entry = state.phase2Queue[pos];
+      pos++;
+      const next = pos;
+      if (applyPhase2PerfectBonus(entry, () => continueResume(next))) { saveGame(); return; }
+    }
+    if (pos >= state.phase2Queue.length) {
+      setTimeout(showGameOver, 1200);
+      return;
+    }
+    state.phase2Pos = pos;
+    $('phase2-hint').classList.add('hidden');
+    renderPhase2Card(false);
+    flipper.classList.add('flipped');
+    $('phase2-players').classList.remove('hidden');
+  };
+  continueResume(Math.max(0, state.phase2Pos));
 }
 
 /* ── UTILS ─────────────────────────────────────────────────── */

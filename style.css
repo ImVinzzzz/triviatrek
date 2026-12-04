@@ -1147,6 +1147,17 @@ body::after {
 
 .q-answer-btn:disabled { cursor: not-allowed; }
 
+/* Risposta evidenziata in attesa di conferma (doppio clic) */
+.q-answer-btn.selected,
+.q-answer-btn.selected:hover:not(:disabled) {
+  background: rgba(255, 150, 0, 0.28);
+  border-color: var(--orange);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 150, 0, 0.55);
+}
+
+.q-answer-btn.selected .ans-label { background: var(--orange); color: var(--black); }
+
 /* Risposta eliminata dal Jolly */
 .q-answer-btn.eliminated {
   opacity: 0.3;
@@ -3045,10 +3056,24 @@ body::after {
   box-shadow: 0 0 40px rgba(255, 215, 0, 0.45);
   font-family: var(--font-main);
   animation: p2bIn 0.45s ease;
-  pointer-events: none;
+  cursor: pointer;
+  outline: none;
 }
 
-.phase2-bonus-toast.p2b-out { opacity: 0; transition: opacity 0.5s ease; }
+.phase2-bonus-toast:focus-visible { box-shadow: 0 0 0 3px var(--gold), 0 0 40px rgba(255, 215, 0, 0.45); }
+
+.p2b-hint {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  animation: p2bHint 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes p2bHint { from { opacity: 0.35; } to { opacity: 1; } }
+
+.phase2-bonus-toast.p2b-out { opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
 
 .p2b-title { font-size: 1.3rem; font-weight: 700; letter-spacing: 4px; color: var(--gold); }
 
