@@ -3,11 +3,12 @@
     {
       "id": "comando",
       "name": "COMANDO",
-      "icon": "img_quiz/icone/comando.svg",
+      "icon": "/img_quiz/giuliano2/comando.svg",
       "gradient": [
         "#b42828",
         "#e61e1e"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 100,
@@ -48,11 +49,12 @@
     {
       "id": "scienza",
       "name": "SCIENZA",
-      "icon": "img_quiz/icone/scienza.svg",
+      "icon": "/img_quiz/giuliano2/scienza.svg",
       "gradient": [
         "#286e64",
         "#008080"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 250,
@@ -93,11 +95,12 @@
     {
       "id": "medicina",
       "name": "MEDICINA",
-      "icon": "img_quiz/icone/medicina.svg",
+      "icon": "/img_quiz/giuliano2/medicina.svg",
       "gradient": [
         "#286e64",
         "#008080"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 100,
@@ -138,11 +141,12 @@
     {
       "id": "tattica",
       "name": "TATTICA",
-      "icon": "img_quiz/icone/tattica.svg",
+      "icon": "/img_quiz/giuliano2/tattica.svg",
       "gradient": [
         "#bebe00",
         "#ffc800"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 250,
@@ -183,11 +187,12 @@
     {
       "id": "ingegneria",
       "name": "INGEGNERIA",
-      "icon": "img_quiz/icone/ingegneria.svg",
+      "icon": "/img_quiz/giuliano2/ingegneria.svg",
       "gradient": [
         "#bebe00",
         "#ffc800"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 100,
@@ -228,11 +233,12 @@
     {
       "id": "riskio",
       "name": "ARMI",
-      "icon": "img_quiz/icone/armi.svg",
+      "icon": "/img_quiz/giuliano2/armi.svg",
       "gradient": [
         "#ffff00",
         "#fdc708"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 100,
@@ -273,11 +279,12 @@
     {
       "id": "qonos",
       "name": "QO'NOS",
-      "icon": "img_quiz/icone/qo-nos.svg",
+      "icon": "/img_quiz/giuliano2/qo'nos.svg",
       "gradient": [
         "#803c64",
         "#b44b82"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 100,
@@ -318,11 +325,12 @@
     {
       "id": "romulus",
       "name": "ROMULUS",
-      "icon": "img_quiz/icone/romulus.svg",
+      "icon": "/img_quiz/giuliano2/romulus.svg",
       "gradient": [
         "#006432",
         "#009646"
       ],
+      "isRiskio": false,
       "type": "normal",
       "questions": [
         {
@@ -363,11 +371,12 @@
     {
       "id": "vulcano",
       "name": "VULCANO",
-      "icon": "img_quiz/icone/vulcano.svg",
+      "icon": "/img_quiz/giuliano2/vulcano.svg",
       "gradient": [
         "#1e3280",
         "#324696"
       ],
+      "isRiskio": false,
       "questions": [
         {
           "points": 100,
@@ -408,14 +417,17 @@
     {
       "id": "materia_1788731022287",
       "name": "CULTURA GENERALE",
-      "icon": "img_quiz/icone/cultura-generale.svg",
+      "icon": "/img_quiz/giuliano2/cultura-generale.svg",
       "gradient": [
         "#a8e5ff",
         "#fe58f9"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "Come si chiamava il pianeta  che ospitava la colonia distrutta dagli Husnock?",
           "options": [
             "Rana IV nel sistema Delta Rana",
@@ -427,6 +439,7 @@
         },
         {
           "points": 250,
+          "isRiskio": false,
           "text": "In Star Trek, come vengono classificati i pianeti gassosi simili a Giove?",
           "options": [
             "Pianeti di Classe J per i giganti gassosi",
@@ -438,6 +451,7 @@
         },
         {
           "points": 800,
+          "isRiskio": false,
           "text": "Quale tra le seguenti NON è una caratteristica anatomica e biologica unica della specie Benzita?",
           "options": [
             "Hanno due pollici opponibili su ciascuna mano e individui appartenenti alla stessa geostruttura nascono praticamente identici tra loro",
@@ -453,14 +467,17 @@
     {
       "id": "materia_1788731191746",
       "name": "FERENGINAR",
-      "icon": "img_quiz/icone/ferenginar.svg",
+      "icon": "/img_quiz/giuliano2/ferenginar.svg",
       "gradient": [
         "#008037",
         "#2bc520"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "Dove si trovano gli uffici del Grande Nagus?",
           "options": [
             "Nella Camera delle opportunità",
@@ -472,6 +489,7 @@
         },
         {
           "points": 250,
+          "isRiskio": false,
           "text": "Quale tra le seguenti NON è una Regola dell'Acquisizione ufficiale riconosciuta dalla FCA?",
           "options": [
             "\"La cupidigia è eterna\"",
@@ -483,6 +501,7 @@
         },
         {
           "points": 800,
+          "isRiskio": false,
           "text": "Nella battaglia di Prexnak, quanti Ferenghi combatterono contro quanti Litasiani?",
           "options": [
             "2 contro 200",
@@ -498,14 +517,17 @@
     {
       "id": "materia_1788731738613",
       "name": "Q-CONTINUUM",
-      "icon": "img_quiz/icone/qcontinuum.svg",
+      "icon": "/img_quiz/giuliano2/q-continuum.svg",
       "gradient": [
         "#720303",
         "#ff0026"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "Quale tra i seguenti NON è uno dei fastidi o bisogni corporei che ha espressamente citato di non aver mai provato come Q?",
           "options": [
             "Dover fare il bagno o starnutire",
@@ -517,6 +539,7 @@
         },
         {
           "points": 250,
+          "isRiskio": false,
           "text": "Quale tra i seguenti eventi storici è stato causato direttamente dall'ingerenza di un Q per suo puro divertimento o capriccio?",
           "options": [
             "L'inizio di una guerra durata cento anni tra Vulcaniani e Romulani",
@@ -528,6 +551,7 @@
         },
         {
           "points": 500,
+          "isRiskio": false,
           "text": "Con quale punizione i genitori di Trelane minacciano il figlio per farlo smettere di fare i capricci e costringerlo a seguire i loro ordini?",
           "options": [
             "Non gli sarebbe più stato permesso di creare altri pianeti",
@@ -543,14 +567,17 @@
     {
       "id": "materia_1788731844172",
       "name": "IL TRAPPOLONE 1",
-      "icon": "img_quiz/icone/trappolone-1.svg",
+      "icon": "/img_quiz/giuliano2/il-trappolone-1.svg",
       "gradient": [
         "#0e0458",
         "#0008ff"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 700,
+          "isRiskio": false,
           "text": "Il pianeta di Penthara IV era una colonia della Federazione e fu colpita da un asteroide nel 2368. Quanti milioni di persone vivevano sul pianeta e quale era la sua capitale?",
           "options": [
             "45 Milioni di abitanti e la capitale era New Providence",
@@ -562,6 +589,7 @@
         },
         {
           "points": 450,
+          "isRiskio": false,
           "text": "Nell'episodio di Lower Decks \"Non ho ossa ma devo scappare\", il guardiamarina Livik tenta di superare il rivale Rutherford migliorando i tubi di Tucker. Con quale nome ribattezza questa nuova versione?",
           "options": [
             "I tubi di Scotty",
@@ -573,6 +601,7 @@
         },
         {
           "points": -500,
+          "isRiskio": false,
           "text": "Nell'episodio di Prodigy \"Non c'è verità nella bellezza\", qual è il senso dimenticato celebrato dagli Ovidiani durante la corsa dei Nazamon che questa pericolosa tradizione celebra, e quali spaventose creature aeree ne sono le protagoniste?",
           "options": [
             "La paura, celebrata venendo inseguiti da enormi creature aviane a quattro ali",
@@ -588,14 +617,17 @@
     {
       "id": "materia_1788731978244",
       "name": "IL TRAPPOLONE 2",
-      "icon": "img_quiz/icone/trappolone-2.svg",
+      "icon": "/img_quiz/giuliano2/il-trappolone-2.svg",
       "gradient": [
         "#ff0026",
         "#61000f"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 500,
+          "isRiskio": false,
           "text": "Quale di questi ufficiali è stato ingegnere capo della U.S.S. Enterprise-D prima di Geordi LaForge?",
           "options": [
             "il tenente Logan, il comandante Argyle e il tenente comandante MacDougal",
@@ -607,6 +639,7 @@
         },
         {
           "points": -600,
+          "isRiskio": false,
           "text": "Quale specifica tipologia di campo di forza viene usata nelle stive di carico delle navi stellari?",
           "options": [
             "Campo di integrità strutturale",
@@ -618,6 +651,7 @@
         },
         {
           "points": -500,
+          "isRiskio": false,
           "text": "In Star Trek: Beyond, dopo che la U.S.S. Enterprise viene distrutta dallo sciame di Krall su Altamid, con quale celebre brano musicale \"antico\" del XX secolo Kirk e l'equipaggio riescono a sovraccaricare la frequenza radio dello sciame alieno, facendolo esplodere in catena?",
           "options": [
             "\"Sabotage\" dei Beastie Boys",
@@ -633,14 +667,17 @@
     {
       "id": "materia_1788732110261",
       "name": "MIRROR MIRROR",
-      "icon": "img_quiz/icone/mirror-mirror.svg",
+      "icon": "/img_quiz/giuliano2/mirror-mirror.svg",
       "gradient": [
         "#806f00",
         "#fe4120"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "Nell'episodio di Star Trek: Prodigy \"Specchio spezzato\", l'equipaggio della Protostar finisce temporaneamente nell'Universo dello Specchio a bordo della Voyager-A. Quale specie fa esclamare a Jankom Pog che anche loro erano malvagie?",
           "options": [
             "Le scimmie",
@@ -652,6 +689,7 @@
         },
         {
           "points": 500,
+          "isRiskio": false,
           "text": "Tra l'Universo Base e l'Universo dello Specchio, esiste una specifica differenza biologica accertata tra gli Umani e i Terrestri dello Specchio. Di cosa si tratta?",
           "options": [
             "Fotofobia",
@@ -663,6 +701,7 @@
         },
         {
           "points": 1000,
+          "isRiskio": false,
           "text": "In che modo il Grande Nagus Zek era riuscito a viaggiare nell'universo dello specchio alla ricerca di nuove opportunità commerciali per i Ferengi prima di essere catturato?",
           "options": [
             "Comprò un dispositivo di traslocazione interdimensionale da un mercante Breen",
@@ -678,14 +717,17 @@
     {
       "id": "materia_1788732240134",
       "name": "IL DOMINIO",
-      "icon": "img_quiz/icone/il-dominio.svg",
+      "icon": "/img_quiz/giuliano2/il-dominio.svg",
       "gradient": [
         "#008080",
         "#005f5f"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "All'inizio dell'episodio DS9:\"Il Mutaforma\", come fa Odo a spiare di nascosto l'incontro d'affari illegale che Quark sta tenendo in un holosuite con i due gemelli Miradorn?",
           "options": [
             "Si trasforma in uno dei bicchieri sul vassoio portato da Rom",
@@ -697,6 +739,7 @@
         },
         {
           "points": 600,
+          "isRiskio": false,
           "text": "Durante la tragica missione della USS Valiant, Tim Watters e il suo equipaggio tentano di distruggere una corazzata del Dominio sfruttando la vulnerabilità di un materiale di supporto, mentre Watters abusava di una specifica sostanza medica per sostenere lo stress.\nQuali sono il materiale di supporto, lo stimolante assunto da Watters e il capitano originario della U.S.S. Valiant?",
           "options": [
             "Il duranio, il cordrazene e il capitano Parton",
@@ -708,6 +751,7 @@
         },
         {
           "points": 1500,
+          "isRiskio": false,
           "text": "Durante il Progetto Proteus condotto dalla Sezione 31 sulla Stazione Daystrom, dieci Mutaforma prigionieri furono sottoposti a torture per creare spie perfette capaci di replicare fedelmente gli organi interni dei Solidi. Quale specifico chimico venne utilizzato dagli scienziati come agente stabilizzante nella formula, consentendo poi alla Dott.ssa Crusher di tracciarli?",
           "options": [
             "Telomio-847",
@@ -723,14 +767,17 @@
     {
       "id": "materia_1788732436475",
       "name": "CULTURA GENERALE 2",
-      "icon": "img_quiz/icone/cultura-generale.svg",
+      "icon": "/img_quiz/giuliano2/cultura-generale-2.svg",
       "gradient": [
         "#bbcd60",
         "#f2e01c"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "Quale di queste navi della Federazione è presente in TNG, DS9 e Lower Decks?",
           "options": [
             "U.S.S. Actarus",
@@ -742,6 +789,7 @@
         },
         {
           "points": 250,
+          "isRiskio": false,
           "text": "Chi era l'ufficiale comandante della Stazione Spaziale 80?",
           "options": [
             "Jemma Simmons",
@@ -753,6 +801,7 @@
         },
         {
           "points": 1000,
+          "isRiskio": false,
           "text": "Nella linea temporale Kelvin, che vaccino inietta il dott. McCoy al Capitano Kirk nel 2258?",
           "options": [
             "Un vaccino contro i virus trasmessi dai morsi dell'anguilla di ceti",
@@ -768,14 +817,17 @@
     {
       "id": "materia_1788734130927",
       "name": "NAVI SPAZIALI",
-      "icon": "img_quiz/icone/navispaziali.svg",
+      "icon": "/img_quiz/giuliano2/navi-spaziali.svg",
       "gradient": [
         "#008080",
         "#005f5f"
       ],
+      "isRiskio": false,
+      "isNew": true,
       "questions": [
         {
           "points": 100,
+          "isRiskio": false,
           "text": "Chi costruì la U.S.S. Dauntless e perchè?",
           "options": [
             "La Federazione per aiutare l'equipaggio di Voyager a tornare a casa prima",
@@ -787,6 +839,7 @@
         },
         {
           "points": 250,
+          "isRiskio": false,
           "text": "Nell'episodio di DS9 \"Il momento di resistere\", la U.S.S. Centaur comandata dal capitano Charlie Reynolds, ingaggia per errore un combattimento contro quale astronave?",
           "options": [
             "Un incrociatore da guerra Cardassiano guidato dal Legato Damar",
@@ -798,6 +851,7 @@
         },
         {
           "points": 1000,
+          "isRiskio": false,
           "text": "Come si chiamava la nave spaziale che stava monitorando un'anomalia di materia oscura insieme alla NSS T'Pau nell'episodio di Discovery \"Gli esempi\"?",
           "options": [
             "U.S.S. Janeway",
