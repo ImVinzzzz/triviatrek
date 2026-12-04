@@ -10,6 +10,7 @@ const state = {
   players:         [],    // [{name, score}, ...]
   currentIndex:    0,     // whose turn
   quizData:        null,  // parsed data/quiz.json
+  missionFile:     '',    // percorso del JSON della missione in corso (serve al salvataggio)
   answered:        {},    // { "catId_points": true }
   currentQ:        null,  // active question object
   currentCatId:    null,
@@ -308,6 +309,18 @@ function openPlayerSetup() {
   });
 
   $('btn-engage').addEventListener('click', startGame);
+
+  // Partita salvata: riquadro "Riprendi partita"
+  renderResumeBox();
+  const resumeBtn = $('btn-resume');
+  if (resumeBtn) resumeBtn.addEventListener('click', resumeSavedGame);
+  const discardBtn = $('btn-discard-save');
+  if (discardBtn) discardBtn.addEventListener('click', () => {
+    if (confirm('Scartare la partita salvata?')) {
+      clearSave();
+      renderResumeBox();
+    }
+  });
 }
 
 function buildNameInputs(count) {
@@ -348,6 +361,9 @@ async function startGame() {
     alert('Errore: impossibile caricare il file JSON della missione.');
     return;
   }
+
+  state.missionFile = selectedJson;
+  clearSave(); // una nuova partita sostituisce l'eventuale salvataggio precedente
 
   const inputs = document.querySelectorAll('.player-name-input');
   const players = [];
@@ -771,6 +787,9 @@ function handleAnswer(chosen) {
     state.currentIndex = (state.currentIndex + 1) % state.players.length;
   }
 
+  // Salvataggio automatico: risposta, punteggi e turno sono già aggiornati
+  saveGame();
+
   // Close popup after delay
   setTimeout(() => {
     popups.question.classList.add('hidden');
@@ -890,6 +909,7 @@ function showPhase1Summary() {
   const container = screens.phase1.querySelector('.phase1-container');
   if (container) container.classList.remove('flip-out');
   showScreen('phase1');
+  saveGame();
 }
 
 /* ── FASE II: PERSONAL TOPIC ───────────────────────────────── */
@@ -996,6 +1016,7 @@ function startPhase2() {
     stage.classList.remove('flip-in');
     void stage.offsetWidth; // riavvia l'animazione
     stage.classList.add('flip-in');
+    saveGame();
   }, 550);
 }
 
@@ -1076,6 +1097,7 @@ function renderPhase2Card(animate) {
     viewport.innerHTML = '';
   }
   viewport.appendChild(card);
+  saveGame();
 }
 
 function onPhase2AnswerDone() {
@@ -1090,6 +1112,7 @@ function onPhase2AnswerDone() {
 
   // Bonus "en plein": 4 domande su 4 corrette nel proprio Personal Topic
   const perfect = applyPhase2PerfectBonus(entry);
+  saveGame();
   const extraDelay = perfect ? 3200 : 0; // tempo per leggere il messaggio del bonus
 
   if (state.phase2Pos < state.phase2Queue.length - 1) {
@@ -1136,6 +1159,7 @@ function showPhase2BonusToast(playerName) {
 }
 
 function showGameOver() {
+  clearSave(); // partita conclusa: niente da riprendere
   stopAudio('theme');
   playAudio('winner');
 
@@ -1185,6 +1209,200 @@ function showGameOver() {
     `;
     list.appendChild(item);
   });
+}
+
+/* ── SALVATAGGIO AUTOMATICO ───────────────────────────────── */
+/* Dopo ogni risposta (e a ogni cambio di fase) lo stato della partita viene scritto
+   in localStorage: una ricarica accidentale non azzera più tutto. Alla riapertura il
+   popup di setup propone "Riprendi partita". Il JSON della missione non viene salvato:
+   si ricarica dal file, e le categorie si ritrovano per id. */
+const SAVE_KEY = 'triviatrek.save.v1';
+
+function currentScreenName() {
+  return Object.keys(screens).find(k => !screens[k].classList.contains('hidden')) || 'game';
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage non disponibile */ }
+}
+
+function readSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const save = JSON.parse(raw);
+    if (!save || save.v !== 1 || !save.missionFile || !Array.isArray(save.players) || save.players.length === 0) return null;
+    return save;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveGame() {
+  if (!state.players.length || !state.missionFile || state.phase === 3) return;
+  try {
+    const owners = {};
+    Object.keys(state.topicOwners || {}).forEach(i => { owners[i] = state.topicOwners[i].id; });
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 1,
+      savedAt: Date.now(),
+      missionFile: state.missionFile,
+      players: state.players,
+      currentIndex: state.currentIndex,
+      answered: state.answered,
+      phase: state.phase,
+      bonusApplied: state.bonusApplied,
+      phase2Perfect: state.phase2Perfect,
+      topicOwners: owners,
+      phase2Queue: state.phase2Queue.map(e => ({ catId: e.cat.id, playerIndex: e.playerIndex })),
+      phase2Pos: state.phase2Pos,
+      phase2Revealed: state.phase2Revealed,
+      screen: currentScreenName()
+    }));
+  } catch (e) {
+    /* storage pieno o non disponibile (es. navigazione privata): si gioca senza salvataggio */
+  }
+}
+
+/* Riquadro "Partita in sospeso" nel popup di setup (visibile solo se esiste un salvataggio) */
+function renderResumeBox() {
+  const box = $('resume-box');
+  if (!box) return;
+  const save = readSave();
+  if (!save) {
+    box.classList.add('hidden');
+    return;
+  }
+  const mission = (typeof MISSIONS !== 'undefined') ? MISSIONS.find(m => m.file === save.missionFile) : null;
+  const when = new Date(save.savedAt);
+  const stamp = when.toLocaleDateString('it-IT') + ' ' +
+    when.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  const where = save.phase === 2 ? 'Fase II'
+    : (save.screen === 'phase1' ? 'Fine Fase I' : 'In corso');
+  const played = Object.keys(save.answered || {}).length;
+  const scores = save.players
+    .map(p => `${escHtml(p.name)} ${Number(p.score || 0).toLocaleString('it-IT')}`)
+    .join(' &bull; ');
+  $('resume-info').innerHTML = `
+    <div class="resume-mission">${escHtml(mission ? mission.name : save.missionFile)}</div>
+    <div class="resume-meta">${where} &bull; ${played} ${played === 1 ? 'domanda giocata' : 'domande giocate'} &bull; salvata il ${stamp}</div>
+    <div class="resume-scores">${scores}</div>`;
+  box.classList.remove('hidden');
+  const btn = $('btn-resume');
+  if (btn) btn.disabled = false;
+}
+
+function disableAnsweredOnBoard() {
+  getBoardCategories().forEach(cat => cat.questions.forEach(q => {
+    if (state.answered[`${cat.id}_${q.points}`]) {
+      const btn = $(`btn-${cat.id}-${q.points}`);
+      if (btn) btn.disabled = true;
+    }
+  }));
+}
+
+async function resumeSavedGame() {
+  const save = readSave();
+  if (!save) { renderResumeBox(); return; }
+  const btn = $('btn-resume');
+  if (btn) btn.disabled = true;
+
+  let data;
+  try {
+    const res = await fetch(save.missionFile);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+  } catch (e) {
+    console.error('Impossibile caricare la missione salvata:', e);
+    alert('Impossibile caricare la missione della partita salvata.');
+    if (btn) btn.disabled = false;
+    return;
+  }
+
+  // Le categorie si ritrovano per id: se la missione è cambiata dopo il salvataggio non si può riprendere
+  const cats = (data && data.categories) || [];
+  const byId = id => cats.find(c => c.id === id);
+  const owners = {};
+  let consistent = true;
+  Object.keys(save.topicOwners || {}).forEach(i => {
+    const cat = byId(save.topicOwners[i]);
+    if (cat) owners[i] = cat; else consistent = false;
+  });
+  const queue = (save.phase2Queue || []).map(e => ({ cat: byId(e.catId), playerIndex: e.playerIndex }));
+  if (queue.some(e => !e.cat)) consistent = false;
+  if (!consistent) {
+    alert('La missione è stata modificata dopo il salvataggio: la partita non può essere ripresa. Puoi scartarla e iniziarne una nuova.');
+    if (btn) btn.disabled = false;
+    return;
+  }
+
+  state.quizData       = data;
+  state.missionFile    = save.missionFile;
+  state.players        = save.players;
+  state.currentIndex   = save.currentIndex || 0;
+  state.answered       = save.answered || {};
+  state.phase          = save.phase === 2 ? 2 : 1;
+  state.bonusApplied   = !!save.bonusApplied;
+  state.phase2Perfect  = save.phase2Perfect || {};
+  state.topicOwners    = owners;
+  state.phase2Queue    = queue;
+  state.phase2Pos      = typeof save.phase2Pos === 'number' ? save.phase2Pos : -1;
+  state.phase2Revealed = !!save.phase2Revealed;
+
+  popups.players.classList.add('hidden');
+  playAudio('engage');
+  stopAudio('intro');
+  playAudio('theme');
+
+  buildGameBoard();
+  disableAnsweredOnBoard();
+  updatePlayerDisplays();
+  updateTurnBanner();
+
+  if (state.phase === 2 && hasPhase2()) {
+    restorePhase2();
+  } else if (save.screen === 'phase1') {
+    showPhase1Summary();
+  } else {
+    showScreen('game');
+    // Ricarica avvenuta tra l'ultima risposta e il cambio schermata: si prosegue da dove era rimasta
+    if (checkGameOver()) setTimeout(hasPhase2() ? showPhase1Summary : showGameOver, 800);
+  }
+}
+
+/* Ripristina la Fase II: card corrente (saltando quelle già completate) o logo ancora da girare */
+function restorePhase2() {
+  state.phase = 2;
+  if (state.phase2Queue.length === 0) { showGameOver(); return; }
+  buildPhase2PlayersBar();
+  $('phase2-card-viewport').innerHTML = '';
+  showScreen('phase2');
+  const flipper = $('phase2-flipper');
+
+  if (!state.phase2Revealed) {
+    flipper.classList.remove('flipped');
+    $('phase2-hint').classList.remove('hidden');
+    $('phase2-players').classList.add('hidden');
+    return;
+  }
+
+  // Se la ricarica è avvenuta dopo l'ultima risposta di una card, il bonus perfetto va comunque assegnato
+  const isDone = e => e.cat.questions.every(q => state.answered[`${e.cat.id}_${q.points}`]);
+  let pos = Math.max(0, state.phase2Pos);
+  let extraDelay = 0;
+  while (pos < state.phase2Queue.length && isDone(state.phase2Queue[pos])) {
+    if (applyPhase2PerfectBonus(state.phase2Queue[pos])) extraDelay = 3200;
+    pos++;
+  }
+  if (pos >= state.phase2Queue.length) {
+    setTimeout(showGameOver, 1200 + extraDelay);
+    return;
+  }
+  state.phase2Pos = pos;
+  $('phase2-hint').classList.add('hidden');
+  renderPhase2Card(false);
+  flipper.classList.add('flipped');
+  $('phase2-players').classList.remove('hidden');
 }
 
 /* ── UTILS ─────────────────────────────────────────────────── */

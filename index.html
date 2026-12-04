@@ -183,6 +183,18 @@
       </div>
       <div class="popup-body">
 
+        <!-- Partita salvata automaticamente (visibile solo se esiste) -->
+        <div id="resume-box" class="resume-box hidden">
+          <div class="resume-title"><i class="fa-solid fa-clock-rotate-left"></i> PARTITA IN SOSPESO</div>
+          <div id="resume-info" class="resume-info"></div>
+          <div class="resume-actions">
+            <button id="btn-resume" class="engage-btn resume-btn" type="button">
+              <i class="fa-solid fa-play"></i> &nbsp;RIPRENDI PARTITA
+            </button>
+            <button id="btn-discard-save" class="resume-discard" type="button">SCARTA</button>
+          </div>
+        </div>
+
         <label class="lcars-label">NUMERO PARTECIPANTI</label>
         <div class="count-buttons">
           <button class="count-btn active" data-count="2">2</button>

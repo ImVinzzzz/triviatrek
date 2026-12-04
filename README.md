@@ -208,6 +208,17 @@ Nel caso in cui il numero totale di domande sul tabellone non sia perfettamente 
 Per garantire la massima equità:
 - A fine partita (oppure, se il quiz prevede la Fase II, al termine della Fase I, prima della classifica provvisoria), a ogni concorrente che ha risposto a una domanda in meno rispetto al massimo viene assegnato un **bonus automatico di +250 punti** per ciascun turno mancante. Il bonus viene calcolato una sola volta e mostrato nella classifica provvisoria.
 
+### Salvataggio automatico della partita
+Dopo ogni risposta, e a ogni cambio di fase (classifica provvisoria, Fase II, card successiva), lo stato della partita viene salvato nel `localStorage` del browser (chiave `triviatrek.save.v1`): giocatori e punteggi, turno, domande già giocate, Jolly usati, bonus già assegnati e, in Fase II, la card corrente. Una ricarica accidentale o la chiusura della scheda non azzerano più la partita.
+
+- Alla riapertura il popup di setup mostra in alto il riquadro **PARTITA IN SOSPESO** con missione, fase, domande giocate, data e ora del salvataggio e i punteggi. **RIPRENDI PARTITA** riporta alla schermata in cui eri; **SCARTA** (con conferma) cancella il salvataggio.
+- Il JSON della missione non viene salvato: si ricarica dal file e le categorie si ritrovano per `id`. Se il JSON è stato modificato dopo il salvataggio (categorie con id diversi) la partita non si può riprendere e va scartata.
+- Se la ricarica avviene tra l'ultima risposta di una fase e il cambio di schermata, la ripresa prosegue da lì: classifica provvisoria, bonus di compensazione e bonus perfetto di Fase II vengono assegnati una sola volta.
+- Una domanda lasciata aperta e non risolta non viene salvata: dopo la ripresa si riapre dalla stessa domanda, tocca allo stesso giocatore. Un Jolly usato su quella domanda resta usato solo se nel frattempo è stata data una risposta.
+- Il salvataggio vale per un solo browser e un solo dispositivo. Iniziare una nuova partita (ENGAGE) sostituisce il salvataggio; a fine partita viene cancellato. In navigazione privata o con il `localStorage` disattivato il gioco funziona come prima, senza salvataggio.
+
+Implementazione: `saveGame()`, `readSave()`, `clearSave()`, `renderResumeBox()`, `resumeSavedGame()` e `restorePhase2()` in `script.js`; il riquadro `#resume-box` è in `index.html` e gli stili `.resume-*` sono in `style.css`.
+
 ---
 
 *Stardate 12605.01 — USS Afrodite*
