@@ -42,6 +42,16 @@ function normalizeLocalPath(p) {
 
 function normalizeQuizData(data) {
   if (!data || !Array.isArray(data.categories)) return data;
+  // Gli id delle materie devono essere univoci (nell'interfaccia non si vedono né si modificano):
+  // il primo resta com'è, i duplicati diventano "<id>-2", "<id>-3", …
+  const seenIds = new Set();
+  data.categories.forEach(cat => {
+    if (!cat.id) cat.id = "materia_" + Date.now() + "_" + seenIds.size;
+    let id = cat.id, n = 2;
+    while (seenIds.has(id)) id = cat.id + "-" + n++;
+    cat.id = id;
+    seenIds.add(id);
+  });
   data.categories.forEach(cat => {
     if (!cat.type) cat.type = cat.isRiskio ? "riskio" : "normal";
     else if (isPersonalType(cat.type)) cat.type = "personal";
@@ -972,7 +982,8 @@ function isImageDefaultOrInvalid(img) {
 
 function validateQuizData() {
   const errors = [];
-  if (!quizData || !quizData.categories) return { isValid: false, errors: [] };
+  const warnings = [];
+  if (!quizData || !quizData.categories) return { isValid: false, errors: [], warnings: [] };
 
   quizData.categories.forEach((cat, catIdx) => {
     if (isDefaultText(cat.name)) {
@@ -981,7 +992,12 @@ function validateQuizData() {
     if (isIconDefaultOrInvalid(cat.icon)) {
       errors.push({ catIdx: catIdx, type: "icon" });
     }
+    // Personal Topic senza sottotitolo: in Fase II il titolo dell'argomento è proprio il sottotitolo
+    if (isPersonalType(cat.type) && !(cat.subtitle && String(cat.subtitle).trim())) {
+      warnings.push({ catIdx: catIdx, type: "cat-subtitle", msg: "Personal Topic senza sottotitolo (si userà il nome del concorrente come titolo dell'argomento)" });
+    }
     if (cat.questions) {
+      const pointsSeen = {};
       cat.questions.forEach((q, qIdx) => {
         if (isDefaultText(q.text)) {
           errors.push({ catIdx: catIdx, type: "q-text", qIdx: qIdx });
@@ -989,14 +1005,64 @@ function validateQuizData() {
         if (isImageDefaultOrInvalid(q.image)) {
           errors.push({ catIdx: catIdx, type: "q-image", qIdx: qIdx });
         }
+
+        // Opzioni A/B/C: nessuna vuota (errore); opzioni uguali tra loro solo come avviso
+        const opts = [0, 1, 2].map(i => String((q.options || [])[i] || "").trim());
+        const emptyOpts = [];
+        opts.forEach((o, i) => { if (o === "" || isDefaultOption(o)) emptyOpts.push(i); });
+        if (emptyOpts.length) {
+          errors.push({ catIdx: catIdx, type: "q-option", qIdx: qIdx, optIdx: emptyOpts, msg: "opzioni vuote o non compilate" });
+        }
+        const dupOpts = [];
+        opts.forEach((o, i) => {
+          if (o === "" || isDefaultOption(o)) return;
+          const same = opts.some((x, j) => j !== i && x.toLowerCase() === o.toLowerCase());
+          if (same) dupOpts.push(i);
+        });
+        if (dupOpts.length) {
+          // Avviso e non errore: un'opzione ripetuta può essere voluta (battuta, domanda a trabocchetto)
+          warnings.push({ catIdx: catIdx, type: "q-option-dup", qIdx: qIdx, optIdx: dupOpts, msg: "opzioni uguali tra loro (la risposta giusta sarà ambigua)" });
+        }
+
+        // Punteggio: zero (o campo vuoto) non è valido
+        if (!q.points) {
+          errors.push({ catIdx: catIdx, type: "q-points", qIdx: qIdx, msg: "punteggio mancante o a zero" });
+        } else {
+          // Stesso punteggio due volte nella stessa materia: ammesso (le domande si distinguono per posizione), ma segnalato
+          (pointsSeen[q.points] = pointsSeen[q.points] || []).push(qIdx);
+        }
+      });
+      Object.keys(pointsSeen).forEach(pt => {
+        if (pointsSeen[pt].length > 1) {
+          warnings.push({ catIdx: catIdx, type: "q-points-dup", qIdxs: pointsSeen[pt], points: pt });
+        }
       });
     }
   });
 
   return {
     isValid: errors.length === 0,
-    errors: errors
+    errors: errors,
+    warnings: warnings
   };
+}
+
+/* Segnaposto lasciati dall'editor nelle nuove domande ("Opzione A"…) */
+function isDefaultOption(text) {
+  return /^opzione [abc]$/i.test(String(text || "").trim());
+}
+
+/* Messaggi leggibili per gli errori/avvisi di validazione "nuovi" (opzioni, punteggi) */
+function describeIssue(issue) {
+  const cat = quizData.categories[issue.catIdx];
+  const where = (cat && cat.name ? cat.name : "materia " + (issue.catIdx + 1));
+  if (issue.type === "cat-subtitle") {
+    return where + ": " + issue.msg;
+  }
+  if (issue.type === "q-points-dup") {
+    return where + ", domande " + issue.qIdxs.map(i => i + 1).join(" e ") + ": stesso punteggio (" + issue.points + ")";
+  }
+  return where + ", domanda " + (issue.qIdx + 1) + ": " + issue.msg;
 }
 
 function updateExportButtonState() {
@@ -1048,6 +1114,20 @@ exportBtn.addEventListener("click", (e) => {
             if (txt) txt.classList.add("validation-error");
           }
         }
+        if (err.type === "q-option") {
+          const qCard = questionsEl.querySelector(".q-form-card[data-qi=\"" + err.qIdx + "\"]");
+          if (qCard) {
+            const inputs = qCard.querySelectorAll(".f-option");
+            err.optIdx.forEach(i => { if (inputs[i]) inputs[i].classList.add("validation-error"); });
+          }
+        }
+        if (err.type === "q-points") {
+          const qCard = questionsEl.querySelector(".q-form-card[data-qi=\"" + err.qIdx + "\"]");
+          if (qCard) {
+            const pts = qCard.querySelector(".f-points");
+            if (pts) pts.classList.add("validation-error");
+          }
+        }
         if (err.type === "q-image") {
           const qCard = questionsEl.querySelector(".q-form-card[data-qi=\"" + err.qIdx + "\"]");
           if (qCard) {
@@ -1060,8 +1140,23 @@ exportBtn.addEventListener("click", (e) => {
       }
     });
 
-    alert("Errore: Impossibile esportare. Alcuni campi o percorsi non sono stati personalizzati. Gli elementi errati sono stati evidenziati in rosso.");
+    const details = val.errors.filter(err => err.msg).map(describeIssue);
+    const detailText = details.length
+      ? "\n\nDa correggere:\n- " + details.slice(0, 10).join("\n- ") + (details.length > 10 ? "\n- … e altri " + (details.length - 10) : "")
+      : "";
+    alert("Errore: Impossibile esportare. Alcuni campi o percorsi non sono stati personalizzati. Gli elementi errati sono stati evidenziati in rosso." + detailText);
     return;
+  }
+
+  // Avvisi non bloccanti (es. stesso punteggio due volte nella stessa materia): si può esportare comunque
+  if (val.warnings && val.warnings.length) {
+    const lines = val.warnings.slice(0, 10).map(describeIssue);
+    const more = val.warnings.length > 10 ? "\n- … e altri " + (val.warnings.length - 10) : "";
+    if (!window.confirm("Attenzione:\n- " + lines.join("\n- ") + more + "\n\nEsportare comunque?")) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
   }
 
   // Assicurati che i valori globali siano salvati

@@ -11,9 +11,10 @@ const state = {
   currentIndex:    0,     // whose turn
   quizData:        null,  // parsed data/quiz.json
   missionFile:     '',    // percorso del JSON della missione in corso (serve al salvataggio)
-  answered:        {},    // { "catId_points": true }
+  answered:        {},    // { "catId_indiceDomanda": true } (l'indice, non i punti, identifica la domanda)
   currentQ:        null,  // active question object
   currentCatId:    null,
+  currentQIndex:   -1,    // posizione della domanda attiva dentro cat.questions
   currentPoints:   0,
   currentGradient: [],
   catName:         '',
@@ -355,7 +356,7 @@ async function startGame() {
 
   try {
     const res = await fetch(selectedJson);
-    state.quizData = await res.json();
+    state.quizData = ensureUniqueCategoryIds(await res.json());
   } catch (e) {
     console.error('Impossibile caricare il file JSON della missione:', e);
     alert('Errore: impossibile caricare il file JSON della missione.');
@@ -532,7 +533,7 @@ function buildCategoryCard(cat) {
     btn.textContent = isBlind ? "?".repeat(idx + 1) : q.points;
     btn.dataset.catId   = cat.id;
     btn.dataset.points  = q.points;
-    btn.id = "btn-" + cat.id + "-" + q.points;
+    btn.id = questionBtnId(cat.id, idx);
     btn.addEventListener("click", () => openQuestion(cat, q));
     pointsRow.appendChild(btn);
   });
@@ -542,10 +543,43 @@ function buildCategoryCard(cat) {
   return card;
 }
 
+/* ── CHIAVI DELLE DOMANDE ───────────────────────────────────── */
+/* Una domanda si identifica con id della materia + indice nella sua lista: due domande con gli stessi
+   punti nella stessa materia (o punti modificati a mano) non si confondono più tra loro. */
+function answerKey(catId, qIndex) { return `${catId}_${qIndex}`; }
+function questionBtnId(catId, qIndex) { return `btn-${catId}-${qIndex}`; }
+function isAnswered(cat, qIndex) { return !!state.answered[answerKey(cat.id, qIndex)]; }
+
+/* Rende univoci gli id delle materie (un JSON con id doppi farebbe collidere pulsanti e risposte).
+   Il primo resta com'è, i successivi diventano "<id>-2", "<id>-3", … */
+function ensureUniqueCategoryIds(data) {
+  const seen = new Set();
+  ((data && data.categories) || []).forEach(cat => {
+    let id = cat.id, n = 2;
+    while (seen.has(id)) { id = `${cat.id}-${n++}`; }
+    if (id !== cat.id) {
+      console.warn(`ID materia duplicato "${cat.id}": rinominato in "${id}"`);
+      cat.id = id;
+    }
+    seen.add(id);
+  });
+  return data;
+}
+
+/* Salvataggi v1 (chiave "catId_punti") → chiave "catId_indice" */
+function migrateAnsweredV1(answered, cats) {
+  const out = {};
+  cats.forEach(cat => cat.questions.forEach((q, qi) => {
+    if (answered[`${cat.id}_${q.points}`]) out[answerKey(cat.id, qi)] = true;
+  }));
+  return out;
+}
+
 /* ── QUESTION POPUP ────────────────────────────────────────── */
 function openQuestion(cat, q) {
   state.currentQ        = q;
   state.currentCatId    = cat.id;
+  state.currentQIndex   = cat.questions.indexOf(q);
   state.currentPoints   = q.points;
   state.currentGradient = cat.gradient;
   state.catName         = cat.name;
@@ -773,13 +807,13 @@ function handleAnswer(chosen) {
   state.players[state.currentIndex].questionsCount = (state.players[state.currentIndex].questionsCount || 0) + 1;
 
   // Mark question as answered
-  state.answered[`${state.currentCatId}_${state.currentPoints}`] = true;
+  state.answered[answerKey(state.currentCatId, state.currentQIndex)] = true;
 
   // Update UI
   updatePlayerDisplays();
 
   // Disable the played button on the board
-  const boardBtn = $(`btn-${state.currentCatId}-${state.currentPoints}`);
+  const boardBtn = $(questionBtnId(state.currentCatId, state.currentQIndex));
   if (boardBtn) boardBtn.disabled = true;
 
   // Advance turn (nella Fase II il turno resta al titolare della card)
@@ -853,7 +887,7 @@ function checkGameOver() {
   const boardCats = getBoardCategories();
   const total = boardCats.reduce((sum, cat) => sum + cat.questions.length, 0);
   const answeredOnBoard = boardCats.reduce((sum, cat) =>
-    sum + cat.questions.filter(q => state.answered[`${cat.id}_${q.points}`]).length, 0);
+    sum + cat.questions.filter((q, qi) => isAnswered(cat, qi)).length, 0);
   return answeredOnBoard >= total;
 }
 
@@ -1074,12 +1108,12 @@ function renderPhase2Card(animate) {
   }
 
   const row = card.querySelector('.topic-card-points');
-  cat.questions.forEach(q => {
+  cat.questions.forEach((q, qi) => {
     const btn = document.createElement('button');
     btn.className = 'point-btn topic-point-btn';
     btn.textContent = q.points;
-    btn.id = 'btn-' + cat.id + '-' + q.points;
-    btn.disabled = !!state.answered[`${cat.id}_${q.points}`];
+    btn.id = questionBtnId(cat.id, qi);
+    btn.disabled = isAnswered(cat, qi);
     btn.addEventListener('click', () => {
       state.currentIndex = playerIndex;
       openQuestion(cat, q);
@@ -1107,7 +1141,7 @@ function onPhase2AnswerDone() {
   updatePlayerDisplays();
   updateTurnBanner();
 
-  const done = entry.cat.questions.every(q => state.answered[`${entry.cat.id}_${q.points}`]);
+  const done = entry.cat.questions.every((q, qi) => isAnswered(entry.cat, qi));
   if (!done) return;
 
   // Bonus "en plein": 4 domande su 4 corrette nel proprio Personal Topic
@@ -1231,7 +1265,7 @@ function readSave() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!save || save.v !== 1 || !save.missionFile || !Array.isArray(save.players) || save.players.length === 0) return null;
+    if (!save || (save.v !== 1 && save.v !== 2) || !save.missionFile || !Array.isArray(save.players) || save.players.length === 0) return null;
     return save;
   } catch (e) {
     return null;
@@ -1244,7 +1278,7 @@ function saveGame() {
     const owners = {};
     Object.keys(state.topicOwners || {}).forEach(i => { owners[i] = state.topicOwners[i].id; });
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 1,
+      v: 2,
       savedAt: Date.now(),
       missionFile: state.missionFile,
       players: state.players,
@@ -1293,9 +1327,9 @@ function renderResumeBox() {
 }
 
 function disableAnsweredOnBoard() {
-  getBoardCategories().forEach(cat => cat.questions.forEach(q => {
-    if (state.answered[`${cat.id}_${q.points}`]) {
-      const btn = $(`btn-${cat.id}-${q.points}`);
+  getBoardCategories().forEach(cat => cat.questions.forEach((q, qi) => {
+    if (isAnswered(cat, qi)) {
+      const btn = $(questionBtnId(cat.id, qi));
       if (btn) btn.disabled = true;
     }
   }));
@@ -1311,7 +1345,7 @@ async function resumeSavedGame() {
   try {
     const res = await fetch(save.missionFile);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    data = await res.json();
+    data = ensureUniqueCategoryIds(await res.json());
   } catch (e) {
     console.error('Impossibile caricare la missione salvata:', e);
     alert('Impossibile caricare la missione della partita salvata.');
@@ -1340,7 +1374,8 @@ async function resumeSavedGame() {
   state.missionFile    = save.missionFile;
   state.players        = save.players;
   state.currentIndex   = save.currentIndex || 0;
-  state.answered       = save.answered || {};
+  // I salvataggi v1 usavano la chiave "catId_punti": si convertono nella chiave per indice
+  state.answered       = save.v === 1 ? migrateAnsweredV1(save.answered || {}, cats) : (save.answered || {});
   state.phase          = save.phase === 2 ? 2 : 1;
   state.bonusApplied   = !!save.bonusApplied;
   state.phase2Perfect  = save.phase2Perfect || {};
@@ -1387,7 +1422,7 @@ function restorePhase2() {
   }
 
   // Se la ricarica è avvenuta dopo l'ultima risposta di una card, il bonus perfetto va comunque assegnato
-  const isDone = e => e.cat.questions.every(q => state.answered[`${e.cat.id}_${q.points}`]);
+  const isDone = e => e.cat.questions.every((q, qi) => isAnswered(e.cat, qi));
   let pos = Math.max(0, state.phase2Pos);
   let extraDelay = 0;
   while (pos < state.phase2Queue.length && isDone(state.phase2Queue[pos])) {

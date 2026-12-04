@@ -24,6 +24,10 @@ triviatrek/
 ├── data/
 │   └── quiz.json, giuliano.json, giuliano2.json, afrodite-2.json, topic1.json  ← Missioni (esportabili dall'editor)
 │
+├── vendor/                 ← Font e icone in locale (nessun CDN): Font Awesome 6.5.1 (solid) e font LCARS
+│   ├── fontawesome/        ← css/ + webfonts/fa-solid-900.woff2
+│   └── fonts/              ← Antonio, Orbitron, Share Tech (woff2, sottoinsieme latino)
+│
 ├── img/
 │   ├── logo.svg            ← Logo principale (usato nell'header E nella splash)
 │   ├── fase2-logo.svg      ← Logo mostrato all'avvio della Fase II
@@ -85,6 +89,15 @@ Salva le immagini nella sottocartella del quiz, `img_quiz/<prefisso>/`, e inseri
 ### Menu missioni (`missions.js`)
 L'elenco `MISSIONS` in `missions.js` alimenta il menu della schermata iniziale; **la prima voce è quella preselezionata**, quindi conviene tenere in cima la missione da giocare. Ogni voce è `{ name, file }` con `file` = `data/<nome>.json`. Oggi: `Topic1 - Novembre 2026` (`topic1.json`), `Giuliano 2 - la Vendemmia`, `Giuliano`, `Afrodite 2` e, in fondo, `Generico (demo)` (`quiz.json`, domande segnaposto).
 
+### Controlli in esportazione
+Prima di scaricare il JSON l'editor controlla i dati e, se trova problemi, evidenzia in rosso i campi e spiega in un messaggio dove sono (materia e numero di domanda):
+
+- **Bloccano l'esportazione**: nome della materia, icona, testo o immagine ancora «da personalizzare», **opzioni A/B/C vuote o lasciate come «Opzione A…»**, **punteggio vuoto o a zero**.
+- **Avvisano ma si può esportare comunque** (compare una conferma): **due domande con lo stesso punteggio nella stessa materia**, **opzioni uguali tra loro** nella stessa domanda (la risposta giusta sarebbe ambigua; può essere voluto, per una battuta) e **Personal Topic senza sottotitolo** (in Fase II il titolo dell'argomento è il sottotitolo).
+- **Corretto da solo**: se un file ha due materie con lo stesso `id` (l'id non si vede né si modifica nell'editor) il secondo diventa `<id>-2`, il terzo `<id>-3`, e così via.
+
+Nel gioco ogni domanda si riconosce dalla materia e dalla sua posizione nella lista, non dal punteggio: due domande con lo stesso punteggio nella stessa materia funzionano, ciascuna col suo pulsante.
+
 ### Icone delle materie
 Tutte le icone di categoria stanno in **`img_quiz/icone/`**, con un nome parlante e univoco (`comando.svg`, `tattica.svg`, `afrodite.svg`, …). Più quiz possono usare la stessa icona: nel JSON il percorso è sempre
 
@@ -117,6 +130,13 @@ Tutti i file in `data/` seguono lo stesso formato, e l'editor lo scrive in espor
 - Nessun flag interno dell'editor: `isNew` non viene esportato.
 
 Se carichi nell'editor un JSON in formato precedente (con `isRiskio`, percorsi con `/` iniziale o `isNew`), lo normalizza subito e lo esporta pulito. Alcune immagini della demo `quiz.json` sono condivise con `afrodite-2.json` (`img_quiz/afrodite2/`); le tre immagini solo sue stanno in `img_quiz/quiz/`.
+
+### Font e icone in locale (`vendor/`)
+Il gioco e l'editor non caricano più nulla da CDN o da Google Fonts: icone e caratteri sono nella cartella `vendor/` e vengono pubblicati insieme al resto del sito. Così l'aspetto non cambia se la rete è lenta o se un servizio esterno è irraggiungibile (e il gioco parte anche in una sala senza Internet, purché le immagini delle domande siano locali o già raggiungibili).
+
+- **Icone**: Font Awesome Free 6.5.1, solo lo stile *solid* (l'unico usato): `vendor/fontawesome/css/fontawesome.min.css`, `solid.min.css` e `webfonts/fa-solid-900.woff2`. Tutte le icone *solid* della versione 6.5.1 sono disponibili per le prossime modifiche; per usare stili *regular* o *brands* vanno aggiunti i rispettivi file dal pacchetto npm `@fortawesome/fontawesome-free@6.5.1`.
+- **Caratteri**: Antonio (400, 700), Orbitron (400, 700, 900) e Share Tech (400), dichiarati con `@font-face` in cima a `style.css` (`font-display: swap`). Sono i file `latin` dei pacchetti `@fontsource/*` 5.3.0: coprono lettere accentate italiane, apostrofi e virgolette tipografiche, trattini e puntini di sospensione. Simboli come ✓ ★ → non erano inclusi nemmeno nei font di Google e li disegna il font di riserva del dispositivo, come prima.
+- **Licenze**: `vendor/fontawesome/LICENSE.txt` (icone CC BY 4.0, font SIL OFL 1.1, codice MIT) e `vendor/fonts/LICENSE-OFL.txt` (SIL OFL 1.1). Vanno lasciate nella cartella.
 
 ### Archivio delle immagini non usate
 `_archivio/` (nella radice, **solo in locale**: è in `.gitignore` e `.vercelignore`, quindi non finisce su GitHub né su Vercel) contiene le immagini di `img_quiz/` che nessun JSON usa più, con lo stesso percorso di prima: per riusarne una basta rimetterla al suo posto (es. `_archivio/img_quiz/riker.jpg` → `img_quiz/riker.jpg`). Si può cancellare l'intera cartella quando vuoi.
@@ -223,7 +243,7 @@ Per garantire la massima equità:
 - A fine partita (oppure, se il quiz prevede la Fase II, al termine della Fase I, prima della classifica provvisoria), a ogni concorrente che ha risposto a una domanda in meno rispetto al massimo viene assegnato un **bonus automatico di +250 punti** per ciascun turno mancante. Il bonus viene calcolato una sola volta e mostrato nella classifica provvisoria.
 
 ### Salvataggio automatico della partita
-Dopo ogni risposta, e a ogni cambio di fase (classifica provvisoria, Fase II, card successiva), lo stato della partita viene salvato nel `localStorage` del browser (chiave `triviatrek.save.v1`): giocatori e punteggi, turno, domande già giocate, Jolly usati, bonus già assegnati e, in Fase II, la card corrente. Una ricarica accidentale o la chiusura della scheda non azzerano più la partita.
+Dopo ogni risposta, e a ogni cambio di fase (classifica provvisoria, Fase II, card successiva), lo stato della partita viene salvato nel `localStorage` del browser (chiave `triviatrek.save.v1`, formato 2): giocatori e punteggi, turno, domande già giocate, Jolly usati, bonus già assegnati e, in Fase II, la card corrente. Una ricarica accidentale o la chiusura della scheda non azzerano più la partita.
 
 - Alla riapertura il popup di setup mostra in alto il riquadro **PARTITA IN SOSPESO** con missione, fase, domande giocate, data e ora del salvataggio e i punteggi. **RIPRENDI PARTITA** riporta alla schermata in cui eri; **SCARTA** (con conferma) cancella il salvataggio.
 - Il JSON della missione non viene salvato: si ricarica dal file e le categorie si ritrovano per `id`. Se il JSON è stato modificato dopo il salvataggio (categorie con id diversi) la partita non si può riprendere e va scartata.
