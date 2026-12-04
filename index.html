@@ -5,6 +5,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trivia Trek</title>
+  <meta name="description" content="Trivia Trek: il quiz a tema Star Trek in stile LCARS per 2-6 giocatori, con Jolly, Personal Topic e classifica finale.">
+  <meta name="application-name" content="Trivia Trek">
+  <meta name="apple-mobile-web-app-title" content="Trivia Trek">
+  <meta name="theme-color" content="#008080">
+
+  <!-- Anteprima quando il link viene condiviso -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Trivia Trek">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Trivia Trek">
+  <meta property="og:description" content="Il quiz a tema Star Trek in stile LCARS per 2-6 giocatori.">
+  <meta property="og:url" content="https://triviatrek.vercel.app/">
+  <meta name="twitter:card" content="summary">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="img/favicon.png">
@@ -69,7 +82,7 @@
       </div>
 
       <!-- Center: big logo + click hint -->
-      <div class="splash-center" id="splash-clickable">
+      <div class="splash-center" id="splash-clickable" role="button" tabindex="0" aria-label="Avvia il gioco">
         <img src="img/logo.svg" class="splash-logo" alt="Trivia Trek">
         <p class="splash-hint">● SYSTEM READY ● TAP TO START ●</p>
       </div>
@@ -150,7 +163,7 @@
       <p class="go-stardate">DATA STELLARE: <span id="go-stardate-val"></span></p>
       <div class="go-body">
         <div class="go-trophy">
-          <img src="img/trofeo.png" class="go-trophy-img" alt="Trofeo Trivia Trek">
+          <img src="img/trofeo.png" class="go-trophy-img" alt="Trofeo Trivia Trek" loading="lazy" decoding="async">
           <span id="go-trophy-date" class="go-trophy-date"></span>
         </div>
         <div class="go-main">
@@ -171,10 +184,10 @@
   <!-- ═══════════════════════════════════════════════
        POPUP — PLAYER SETUP
   ═══════════════════════════════════════════════ -->
-  <div id="popup-players" class="popup-overlay hidden">
+  <div id="popup-players" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="players-title">
     <div class="lcars-popup">
       <div class="popup-header teal popup-header-flex">
-        <span><i class="fa-solid fa-person-dots-from-line"></i> &nbsp;SELEZIONA MISSIONE</span>
+        <span id="players-title"><i class="fa-solid fa-person-dots-from-line"></i> &nbsp;SELEZIONA MISSIONE</span>
         <a href="editor.html" class="header-editor-btn" title="Apri Editor Domande" target="_blank" rel="noopener">
           <i class="fa-solid fa-pen-to-square"></i>
           <span>EDITOR</span>
@@ -205,6 +218,7 @@
 
         <label class="lcars-label">NOMINATIVI</label>
         <div id="name-inputs-container" class="name-inputs-container"></div>
+        <div id="players-dup-msg" class="players-dup-msg hidden" role="alert"></div>
 
         <label class="lcars-label">MISSIONE</label>
         <div class="form-row" style="margin-bottom: 22px;">
@@ -225,7 +239,7 @@
   <!-- ═══════════════════════════════════════════════
        POPUP — QUESTION
   ═══════════════════════════════════════════════ -->
-  <div id="popup-question" class="popup-overlay hidden">
+  <div id="popup-question" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="q-category-label" aria-describedby="q-text">
     <div class="lcars-popup question-popup">
       <div class="popup-header orange" id="q-popup-header">
         <div style="display:flex; align-items:center; gap:10px;">
@@ -237,25 +251,25 @@
       <div class="popup-body">
         <div class="q-top-row">
           <div id="q-turn-indicator" class="q-turn-indicator"></div>
-          <button id="q-joker-btn" class="q-joker-btn" type="button">
+          <button id="q-joker-btn" class="q-joker-btn" type="button" aria-keyshortcuts="J">
             <i class="fa-solid fa-bell-concierge"></i>
             <span>Jolly</span>
           </button>
         </div>
-        <div id="q-result-msg" class="q-result-msg hidden" style="display:none"></div>
+        <div id="q-result-msg" class="q-result-msg hidden" style="display:none" role="status"></div>
         <div id="q-points-awarded" class="q-points-awarded" style="display:none"></div>
         <img id="q-image" class="q-image" src="" alt="" style="display:none">
         <p id="q-text" class="q-text"></p>
         <div class="q-answers">
-          <button class="q-answer-btn" data-ans="A">
+          <button class="q-answer-btn" type="button" data-ans="A" aria-keyshortcuts="A">
             <span class="ans-label">A</span>
             <span class="ans-text" id="q-ans-a"></span>
           </button>
-          <button class="q-answer-btn" data-ans="B">
+          <button class="q-answer-btn" type="button" data-ans="B" aria-keyshortcuts="B">
             <span class="ans-label">B</span>
             <span class="ans-text" id="q-ans-b"></span>
           </button>
-          <button class="q-answer-btn" data-ans="C">
+          <button class="q-answer-btn" type="button" data-ans="C" aria-keyshortcuts="C">
             <span class="ans-label">C</span>
             <span class="ans-text" id="q-ans-c"></span>
           </button>
@@ -553,11 +567,14 @@
   </div><!-- /popup-rules -->
 
   <!-- Audio elements -->
+  <!-- preload="auto": suoni che servono subito (intro al primo tocco) o piccolissimi (feedback immediato, meno di 30 KB).
+       preload="metadata": tema (0,6 MB) e fanfara finale (0,7 MB) non si scaricano all'apertura della pagina:
+       script.js li carica (warmUpAudio) quando serviranno a breve, cioè aprendo il setup e avviando la partita. -->
   <audio id="sfx-intro" src="sfx/intro.mp3" preload="auto"></audio>
-  <audio id="sfx-theme" src="sfx/theme.mp3" preload="auto" loop></audio>
+  <audio id="sfx-theme" src="sfx/theme.mp3" preload="metadata" loop></audio>
   <audio id="sfx-ok" src="sfx/ok.mp3" preload="auto"></audio>
   <audio id="sfx-wrong" src="sfx/wrong.mp3" preload="auto"></audio>
-  <audio id="sfx-winner" src="sfx/winner.mp3" preload="auto"></audio>
+  <audio id="sfx-winner" src="sfx/winner.mp3" preload="metadata"></audio>
   <audio id="sfx-engage" src="sfx/engage.mp3" preload="auto"></audio>
 
   <script src="missions.js"></script>

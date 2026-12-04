@@ -72,7 +72,7 @@ python3 -m http.server 8080
 ## EDITOR DOMANDE
 
 - Apri `editor.html`
-- Password di accesso: **1863**
+- Password di accesso: chiedila a chi gestisce il progetto (è definita in `editor.js`; è solo una barriera lato client, non una vera protezione)
 - Carica il JSON della missione (da `data/`) con "CARICA JSON"; all'apertura l'editor carica `data/quiz.json`
 - Modifica le domande nelle schede per materia
 - Clicca **ESPORTA DATI** per scaricare il JSON aggiornato; l'editor lo scrive sempre nel formato ufficiale (vedi «Formato dei JSON»), anche se il file caricato era in un formato precedente
@@ -153,6 +153,17 @@ Per sostituire il trofeo basta sovrascrivere `img/trofeo.png`. Se la targhetta c
 ### Aggiungere audio
 Inserisci i file MP3 nella cartella `sfx/` con i nomi indicati sopra.
 Senza i file audio il gioco funziona ugualmente (gli errori vengono soppressi).
+
+### Caricamento di audio e immagini
+Per non scaricare tutto subito (soprattutto da telefono), in `index.html` gli audio hanno `preload` diverso:
+- `intro.mp3` (circa 1 MB) suona al primo tocco, quindi resta `preload="auto"`; anche `ok.mp3`, `wrong.mp3` ed `engage.mp3` (pochi KB) restano `auto` perché devono rispondere subito.
+- `theme.mp3` e `winner.mp3` (circa 0,6-0,7 MB ciascuno) sono `preload="metadata"`: all'apertura della pagina si scarica solo l'intestazione. `script.js` li scarica per intero quando servono: `warmUpAudio(['theme'])` all'apertura della finestra dei giocatori, `warmUpAudio(['winner'])` all'avvio o alla ripresa della partita.
+- L'immagine del trofeo (`img/trofeo.png`, circa 240 KB) ha `loading="lazy"` e viene precaricata all'avvio della partita (`warmUpTrophy()`).
+- Risultato misurato: al caricamento della pagina arrivano circa 1,2 MB invece di circa 2,6 MB.
+Se aggiungi un audio grosso che non serve subito, usa `preload="metadata"` e aggiungilo a `warmUpAudio()` nel punto in cui serve.
+
+### Meta tag
+`index.html` ha `description`, `application-name`, `apple-mobile-web-app-title`, `theme-color` (`#008080`), i tag Open Graph (`og:type`, `og:site_name`, `og:locale`, `og:title`, `og:description`, `og:url`) e `twitter:card` (`summary`). Non c'è `og:image`: se vuoi un'anteprima con immagine nei link condivisi, aggiungi `og:image` con un URL assoluto (per esempio `https://triviatrek.vercel.app/img/apple-touch-icon.png`). Se il dominio di Vercel cambia, aggiorna `og:url`. `editor.html` ha `description`, `theme-color` e `robots` con `noindex, nofollow`, così l'editor non compare nei motori di ricerca.
 
 ---
 
@@ -251,11 +262,27 @@ Dopo ogni risposta, e a ogni cambio di fase (classifica provvisoria, Fase II, ca
 - Una domanda lasciata aperta e non risolta non viene salvata: dopo la ripresa si riapre dalla stessa domanda, tocca allo stesso giocatore. Un Jolly usato su quella domanda resta usato solo se nel frattempo è stata data una risposta.
 - Il salvataggio vale per un solo browser e un solo dispositivo. Iniziare una nuova partita (ENGAGE) sostituisce il salvataggio; a fine partita viene cancellato. In navigazione privata o con il `localStorage` disattivato il gioco funziona come prima, senza salvataggio.
 
+### Tastiera e accessibilità
+Il gioco si può condurre anche da tastiera. Le scorciatoie valgono solo mentre una domanda è aperta e hanno gli stessi limiti del clic:
+
+| Tasto | Effetto |
+|---|---|
+| `A`, `B`, `C` | sceglie la risposta corrispondente (una sola volta: dopo la risposta i tasti non fanno più nulla) |
+| `J` | usa il Jolly del giocatore di turno (nascosto in Fase II; già usato = nessun effetto) |
+| `Invio` o `Spazio` | dalla splash avvia il setup; in Fase II gira il logo e mostra la prima card |
+| `Esc` | chiude il regolamento e riporta il focus al pulsante REGOLAMENTO |
+| `Tab` / `Maiusc+Tab` | scorre solo i pulsanti del popup aperto, senza finire sul tabellone sotto |
+
+Le scorciatoie sono ignorate se si tiene premuto un tasto (ripetizione automatica), se c'è `Ctrl`, `Alt` o `Cmd` e mentre si scrive in un campo (per esempio i nomi dei giocatori). All'apertura di un popup il focus va sul popup e non su una risposta, così `Invio` o `Spazio` non rispondono né usano il Jolly per sbaglio.
+
+Altri accorgimenti: i popup del setup, della domanda e del regolamento sono dialoghi (`role="dialog"`, `aria-modal`, titolo associato); il messaggio di risultato della domanda è annunciato come stato; con la tastiera i controlli mostrano un anello di focus dorato (`:focus-visible`, non compare al clic col mouse).
+
 ### Controlli all'avvio della partita
 - **Un solo avvio**: dopo un clic su **ENGAGE** (o su **RIPRENDI PARTITA**) il pulsante si disattiva fino a quando la missione è stata caricata, quindi un doppio clic non avvia due partite sovrapposte. Se l'avvio fallisce (file mancante, dati non validi) il pulsante torna attivo e si può riprovare o scegliere un'altra missione.
 - **Controllo dei dati**: prima di giocare il gioco controlla il JSON della missione. Se manca qualcosa che farebbe fallire il tabellone o una domanda a partita in corso, la partita non parte e un messaggio elenca i problemi con materia e numero di domanda: nessuna materia nel file, materia senza domande, punteggio non numerico, testo vuoto, meno di tre opzioni compilate, risposta corretta diversa da A, B o C. Lo stesso controllo vale per la ripresa di una partita salvata.
 - **Aggiustato da solo** (senza messaggio): `id` o nome della materia mancanti, colori (`gradient`) mancanti, punteggio scritto come testo (`"250"`), risposta corretta in minuscolo, opzioni scritte come numeri.
 - I JSON esportati dall'editor passano sempre questi controlli: servono per file scritti o modificati a mano.
+- **Nomi dei giocatori diversi**: due giocatori non possono avere lo stesso nome (servirebbero due punteggi indistinguibili e lo stesso Personal Topic verrebbe abbinato a entrambi). Il confronto ignora maiuscole, spazi in più e accenti («Renzì» e «RENZI» sono lo stesso nome); un campo lasciato vuoto vale il suo nome suggerito, quindi scrivere a mano il nome suggerito di un altro campo vuoto conta come doppione. Mentre si scrive, i campi doppi diventano rossi e compare un avviso sotto i nomi; se si preme **ENGAGE** la partita non parte, il focus va sul primo campo doppio e il pulsante resta attivo. Funzione: `checkDuplicateNames()` in `script.js`.
 
 Implementazione: `saveGame()`, `readSave()`, `clearSave()`, `renderResumeBox()`, `resumeSavedGame()` e `restorePhase2()` in `script.js`; il riquadro `#resume-box` è in `index.html` e gli stili `.resume-*` sono in `style.css`.
 

@@ -42,6 +42,16 @@
   --radius:      14px;
 }
 
+/* ── FOCUS DA TASTIERA ─────────────────────────────────────── */
+/* L'anello compare solo con :focus-visible (navigazione da tastiera), non al clic col mouse.
+   Oro: si legge sia sui fondi scuri sia sui colori LCARS (teal, arancio, lilla). */
+body :is(button, a[href], select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+/* Il contenitore di un dialogo riceve il focus solo da codice (focusDialog): niente anello */
+body [tabindex="-1"]:focus-visible { outline: none; }
+
 /* ── RESET & BASE ──────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -661,6 +671,21 @@ body::after {
 
 .player-name-input::placeholder { color: rgba(248,248,255,0.25); }
 .player-name-input:focus { border-color: var(--teal); }
+.player-name-input.dup,
+.player-name-input.dup:focus { border-color: var(--wrong); background: rgba(230,30,30,0.12); }
+.players-dup-msg {
+  margin: -12px 0 22px;
+  padding: 10px 14px;
+  border: 1px solid rgba(230,30,30,0.55);
+  border-left: 5px solid var(--wrong);
+  border-radius: 6px;
+  background: rgba(230,30,30,0.08);
+  color: var(--wrong);
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+.players-dup-msg.hidden { display: none; }
 
 .engage-btn {
   width: 100%;

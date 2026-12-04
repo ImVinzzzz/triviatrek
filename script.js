@@ -66,6 +66,26 @@ function playAudio(name) {
   a.play().catch(() => {});
 }
 
+/* Gli audio grandi (tema e fanfara finale) e l'immagine del trofeo non si scaricano all'apertura della pagina
+   (preload="metadata" e loading="lazy" in index.html): si caricano qui, poco prima del loro uso, così al momento
+   giusto sono già pronti. Il play() resta valido anche se il caricamento non è finito: parte appena possibile. */
+function warmUpAudio(names) {
+  names.forEach(name => {
+    const a = sfx[name];
+    if (!a || !a.paused || a.preload === 'auto') return;
+    a.preload = 'auto';
+    a.load();
+  });
+}
+
+let trophyWarmed = false;
+function warmUpTrophy() {
+  if (trophyWarmed) return;
+  trophyWarmed = true;
+  const img = $('screen-gameover') && $('screen-gameover').querySelector('.go-trophy-img');
+  if (img && img.getAttribute('src')) new Image().src = img.getAttribute('src');
+}
+
 function stopAudio(name) {
   const a = sfx[name];
   if (!a) return;
@@ -82,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupRulesPopup();
   setupPhase2Controls();
   setupJoker();
+  setupKeyboard();
 });
 
 /* ── REGOLAMENTO POPUP ─────────────────────────────────────── */
@@ -118,16 +139,111 @@ function setupRulesPopup() {
   });
 }
 
+let rulesReturnFocus = null;
+
 function openRulesPopup() {
   if (popups.rules) {
+    rulesReturnFocus = document.activeElement;
     popups.rules.classList.remove('hidden');
+    focusDialog(popups.rules);
   }
 }
 
 function closeRulesPopup() {
   if (popups.rules) {
     popups.rules.classList.add('hidden');
+    // Il focus torna dove era prima dell'apertura (di solito il pulsante REGOLAMENTO)
+    const back = rulesReturnFocus;
+    rulesReturnFocus = null;
+    if (back && back.isConnected && typeof back.focus === 'function' && !back.disabled) back.focus({ preventScroll: true });
   }
+}
+
+/* ── TASTIERA E DIALOGHI ───────────────────────────────────── */
+/* Sposta il focus sul contenitore del dialogo appena aperto (non su un pulsante: Invio o Spazio non devono
+   rispondere o usare il Jolly per sbaglio). Il contenitore è focalizzabile solo da codice (tabindex -1). */
+function focusDialog(popup) {
+  const box = popup && popup.querySelector('.lcars-popup');
+  if (!box) return;
+  box.setAttribute('tabindex', '-1');
+  box.focus({ preventScroll: true });
+}
+
+/* Dialogo aperto in primo piano (il regolamento può stare sopra gli altri) */
+function activeDialog() {
+  return [popups.rules, popups.question, popups.players]
+    .find(p => p && !p.classList.contains('hidden')) || null;
+}
+
+function isVisibleElement(el) {
+  return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+}
+
+/* Scorciatoie da tastiera, pensate per chi conduce la partita:
+   - splash: Invio o Spazio avviano il setup; Fase II: Invio o Spazio girano il logo;
+   - domanda aperta: A, B, C scelgono la risposta, J usa il Jolly (stessi controlli del clic: niente da fare
+     se il pulsante è disattivato, nascosto o la risposta è già data);
+   - Esc chiude il regolamento (gestito in setupRulesPopup);
+   - Tab resta dentro il dialogo aperto, senza raggiungere i pulsanti sotto l'overlay.
+   Ignorati i tasti ripetuti, con Ctrl/Alt/Cmd e mentre si scrive in un campo. */
+function setupKeyboard() {
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented) return;
+    const dialog = activeDialog();
+
+    // Tab: resta nel dialogo aperto
+    if (e.key === 'Tab' && dialog) {
+      const focusables = Array.from(dialog.querySelectorAll(
+        'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      )).filter(isVisibleElement);
+      if (focusables.length === 0) { e.preventDefault(); return; }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const inside = dialog.contains(document.activeElement);
+      if (!inside || (e.shiftKey && (document.activeElement === first || document.activeElement.getAttribute('tabindex') === '-1'))) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    const typing = target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable);
+    if (typing) return;
+    const isActivate = e.key === 'Enter' || e.key === ' ';
+
+    // Splash: Invio o Spazio avviano (se il focus è su un altro pulsante vale il suo comportamento normale)
+    if (isActivate && !screens.splash.classList.contains('hidden') && !state.setupOpened &&
+        !(target && target.tagName === 'BUTTON')) {
+      e.preventDefault();
+      onSplashClick();
+      return;
+    }
+
+    // Fase II: il logo si gira con Invio o Spazio
+    if (isActivate && !dialog && state.phase === 2 && !state.phase2Revealed &&
+        !screens.phase2.classList.contains('hidden') && !(target && /^(BUTTON|A)$/.test(target.tagName))) {
+      e.preventDefault();
+      revealPhase2();
+      return;
+    }
+
+    // Domanda aperta: A, B, C e J
+    if (dialog === popups.question) {
+      const key = String(e.key).toUpperCase();
+      if (key === 'A' || key === 'B' || key === 'C') {
+        const btn = document.querySelector(`.q-answer-btn[data-ans="${key}"]`);
+        if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+      } else if (key === 'J') {
+        const joker = $('q-joker-btn');
+        if (joker && !joker.disabled && !joker.classList.contains('hidden')) { e.preventDefault(); joker.click(); }
+      }
+    }
+  });
 }
 
 /* ── SPLASH ────────────────────────────────────────────────── */
@@ -168,6 +284,39 @@ const DEFAULT_PLAYER_NAMES = [
 
 function defaultPlayerName(i) {
   return (DEFAULT_PLAYER_NAMES[i] || ('Giocatore ' + (i + 1))).toUpperCase();
+}
+
+/* ── NOMI GIOCATORI DOPPI ───────────────────────────────────
+   Due giocatori con lo stesso nome non si distinguono nel punteggio e farebbero abbinare lo stesso Personal
+   Topic a entrambi. Il confronto ignora maiuscole, spazi in più e accenti; un campo vuoto vale il suo nome
+   suggerito, quindi «KIRK» scritto a mano nel secondo campo collide con il primo campo lasciato vuoto. */
+function nameKey(name) {
+  return name.trim().replace(/\s+/g, ' ').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function checkDuplicateNames() {
+  const inputs = Array.from(document.querySelectorAll('.player-name-input'));
+  const keys = inputs.map((input, i) => nameKey(input.value) || nameKey(defaultPlayerName(i)));
+  const dupKeys = new Set(keys.filter((k, i) => keys.indexOf(k) !== i));
+  const shown = [];
+  inputs.forEach((input, i) => {
+    const isDup = dupKeys.has(keys[i]);
+    input.classList.toggle('dup', isDup);
+    if (isDup) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    if (isDup && !shown.includes(keys[i])) shown.push(keys[i]);
+  });
+  const box = $('players-dup-msg');
+  if (box) {
+    if (shown.length) {
+      box.textContent = (shown.length === 1 ? 'Nome ripetuto: ' : 'Nomi ripetuti: ') + shown.join(', ') +
+        '. Ogni giocatore deve avere un nome diverso (un campo vuoto usa il nome suggerito).';
+      box.classList.remove('hidden');
+    } else {
+      box.textContent = '';
+      box.classList.add('hidden');
+    }
+  }
+  return shown.length > 0;
 }
 
 function populateMissionSelect() {
@@ -221,6 +370,7 @@ function loadMissionData(file) {
 }
 
 async function updatePhase2Hint() {
+  checkDuplicateNames(); // chiamata a ogni modifica di nomi, numero giocatori o missione
   const box = $('phase2-setup-hint');
   const select = $('mission-select');
   if (!box) return;
@@ -286,6 +436,8 @@ async function updatePhase2Hint() {
 
 function openPlayerSetup() {
   popups.players.classList.remove('hidden');
+  focusDialog(popups.players);
+  warmUpAudio(['theme']); // la musica di gioco parte all'ENGAGE: si carica mentre si scrivono i nomi
   buildNameInputs(selectedCount);
   populateMissionSelect();
   updatePhase2Hint();
@@ -445,6 +597,11 @@ function showMissionProblems(problems, intro) {
 }
 
 async function beginGame() {
+  if (checkDuplicateNames()) {
+    const firstDup = document.querySelector('.player-name-input.dup');
+    if (firstDup) firstDup.focus();
+    return false; // l'avviso resta visibile sotto i nomi; ENGAGE torna attivo
+  }
   const missionSelect = $('mission-select');
   const selectedJson = missionSelect ? missionSelect.value : 'data/quiz.json';
 
@@ -488,6 +645,8 @@ async function beginGame() {
   // Audio handoff: stop intro, play theme
   stopAudio('intro');
   playAudio('theme');
+  warmUpAudio(['winner']); // serve solo a fine partita: si carica ora, a partita iniziata
+  warmUpTrophy();
 
   showScreen('game');
   buildGameBoard();
@@ -771,6 +930,7 @@ function openQuestion(cat, q) {
   updateJokerButton();
 
   popups.question.classList.remove('hidden');
+  focusDialog(popups.question);
 }
 
 /* ── JOLLY (Fase I) ────────────────────────────────────────── */
@@ -793,7 +953,7 @@ function updateJokerButton() {
   btn.disabled = used;
   btn.title = used
     ? 'Jolly già utilizzato'
-    : 'Elimina una risposta sbagliata (una sola volta per partita)';
+    : 'Elimina una risposta sbagliata (una sola volta per partita) · tasto J';
   btn.setAttribute('aria-label', btn.title);
 }
 
@@ -1496,6 +1656,8 @@ async function beginResume() {
   playAudio('engage');
   stopAudio('intro');
   playAudio('theme');
+  warmUpAudio(['winner']);
+  warmUpTrophy();
 
   buildGameBoard();
   disableAnsweredOnBoard();
