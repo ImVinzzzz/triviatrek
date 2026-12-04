@@ -251,6 +251,12 @@ Dopo ogni risposta, e a ogni cambio di fase (classifica provvisoria, Fase II, ca
 - Una domanda lasciata aperta e non risolta non viene salvata: dopo la ripresa si riapre dalla stessa domanda, tocca allo stesso giocatore. Un Jolly usato su quella domanda resta usato solo se nel frattempo è stata data una risposta.
 - Il salvataggio vale per un solo browser e un solo dispositivo. Iniziare una nuova partita (ENGAGE) sostituisce il salvataggio; a fine partita viene cancellato. In navigazione privata o con il `localStorage` disattivato il gioco funziona come prima, senza salvataggio.
 
+### Controlli all'avvio della partita
+- **Un solo avvio**: dopo un clic su **ENGAGE** (o su **RIPRENDI PARTITA**) il pulsante si disattiva fino a quando la missione è stata caricata, quindi un doppio clic non avvia due partite sovrapposte. Se l'avvio fallisce (file mancante, dati non validi) il pulsante torna attivo e si può riprovare o scegliere un'altra missione.
+- **Controllo dei dati**: prima di giocare il gioco controlla il JSON della missione. Se manca qualcosa che farebbe fallire il tabellone o una domanda a partita in corso, la partita non parte e un messaggio elenca i problemi con materia e numero di domanda: nessuna materia nel file, materia senza domande, punteggio non numerico, testo vuoto, meno di tre opzioni compilate, risposta corretta diversa da A, B o C. Lo stesso controllo vale per la ripresa di una partita salvata.
+- **Aggiustato da solo** (senza messaggio): `id` o nome della materia mancanti, colori (`gradient`) mancanti, punteggio scritto come testo (`"250"`), risposta corretta in minuscolo, opzioni scritte come numeri.
+- I JSON esportati dall'editor passano sempre questi controlli: servono per file scritti o modificati a mano.
+
 Implementazione: `saveGame()`, `readSave()`, `clearSave()`, `renderResumeBox()`, `resumeSavedGame()` e `restorePhase2()` in `script.js`; il riquadro `#resume-box` è in `index.html` e gli stili `.resume-*` sono in `style.css`.
 
 ---

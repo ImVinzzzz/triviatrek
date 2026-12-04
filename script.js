@@ -350,17 +350,118 @@ function buildNameInputs(count) {
   updatePhase2Hint();
 }
 
-async function startGame() {
+/* ── AVVIO PARTITA (ENGAGE / RIPRENDI) ──────────────────────── */
+/* Una sola partenza alla volta: il caricamento del JSON è asincrono, quindi un doppio clic (o un clic su
+   ENGAGE seguito da RIPRENDI) avvierebbe due partite sovrapposte. Il blocco si toglie solo se l'avvio fallisce. */
+let gameStarting = false;
+
+async function guardedStart(button, startFn) {
+  if (gameStarting) return;
+  gameStarting = true;
+  if (button) button.disabled = true;
+  let started = false;
+  try {
+    started = await startFn();
+  } catch (e) {
+    console.error('Errore durante l\'avvio della partita:', e);
+    alert('Errore imprevisto durante l\'avvio della partita. Riprova.');
+  }
+  if (!started) {
+    gameStarting = false;
+    if (button) button.disabled = false;
+  }
+}
+
+function startGame() {
+  return guardedStart($('btn-engage'), beginGame);
+}
+
+/* ── CONTROLLO DEI DATI DELLA MISSIONE ─────────────────────── */
+const DEFAULT_GRADIENT = ['#008080', '#005f5f'];
+
+/* Controlla il JSON di una missione prima di usarlo. Ciò che si può sistemare senza cambiare il senso
+   (id, nome o colori mancanti, punti scritti come testo, risposta corretta in minuscolo, opzioni numeriche)
+   viene corretto da solo; il resto, che farebbe fallire il tabellone o una domanda a partita in corso,
+   finisce nell'elenco dei problemi restituito. */
+function checkMissionData(data) {
+  const problems = [];
+  if (!data || typeof data !== 'object' || !Array.isArray(data.categories) || data.categories.length === 0) {
+    return ['il file non contiene nessuna materia'];
+  }
+  data.categories.forEach((cat, ci) => {
+    if (!cat || typeof cat !== 'object') { problems.push(`materia ${ci + 1}: dati non validi`); return; }
+    if (cat.id === undefined || cat.id === null || String(cat.id).trim() === '') {
+      cat.id = `materia_${ci + 1}`;
+      console.warn(`Materia ${ci + 1} senza id: assegnato "${cat.id}"`);
+    } else {
+      cat.id = String(cat.id);
+    }
+    if (typeof cat.name !== 'string' || !cat.name.trim()) {
+      cat.name = `MATERIA ${ci + 1}`;
+      console.warn(`Materia ${ci + 1} senza nome: assegnato "${cat.name}"`);
+    }
+    if (!Array.isArray(cat.gradient) || cat.gradient.length < 2 ||
+        cat.gradient.slice(0, 2).some(c => typeof c !== 'string' || !c.trim())) {
+      cat.gradient = DEFAULT_GRADIENT.slice();
+      console.warn(`${cat.name}: colori mancanti, uso quelli predefiniti`);
+    }
+    if (!Array.isArray(cat.questions) || cat.questions.length === 0) {
+      problems.push(`${cat.name}: nessuna domanda`);
+      return;
+    }
+    cat.questions.forEach((q, qi) => {
+      const where = `${cat.name}, domanda ${qi + 1}`;
+      if (!q || typeof q !== 'object') { problems.push(`${where}: dati non validi`); return; }
+      if (typeof q.points === 'string' && q.points.trim() !== '' && Number.isFinite(Number(q.points))) {
+        q.points = Number(q.points);
+      }
+      if (typeof q.points !== 'number' || !Number.isFinite(q.points)) problems.push(`${where}: punteggio non valido`);
+      if (typeof q.text !== 'string' || !q.text.trim()) problems.push(`${where}: testo mancante`);
+      if (Array.isArray(q.options)) {
+        q.options = q.options.map(o => (typeof o === 'number' ? String(o) : o));
+      }
+      if (!Array.isArray(q.options) || q.options.length < 3 ||
+          q.options.slice(0, 3).some(o => typeof o !== 'string' || !o.trim())) {
+        problems.push(`${where}: servono tre opzioni compilate`);
+      }
+      if (typeof q.correct === 'string') q.correct = q.correct.trim().toUpperCase();
+      if (!['A', 'B', 'C'].includes(q.correct)) problems.push(`${where}: risposta corretta non valida`);
+      if (q.image !== undefined && q.image !== null && typeof q.image !== 'string') q.image = null;
+    });
+  });
+  return problems;
+}
+
+/* Controlla e rende utilizzabile il JSON appena caricato: { data, problems } */
+function prepareMissionData(data) {
+  const problems = checkMissionData(data);
+  return { data: problems.length ? data : ensureUniqueCategoryIds(data), problems };
+}
+
+function showMissionProblems(problems, intro) {
+  const shown = problems.slice(0, 8).map(p => '- ' + p).join('\n');
+  const more = problems.length > 8 ? `\n- … e altri ${problems.length - 8}` : '';
+  alert(`${intro}\n\n${shown}${more}\n\nCorreggi il file con l'editor, oppure scegli un'altra missione.`);
+}
+
+async function beginGame() {
   const missionSelect = $('mission-select');
   const selectedJson = missionSelect ? missionSelect.value : 'data/quiz.json';
 
   try {
     const res = await fetch(selectedJson);
-    state.quizData = ensureUniqueCategoryIds(await res.json());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const prepared = prepareMissionData(await res.json());
+    if (prepared.problems.length) {
+      console.error('Missione non valida:', prepared.problems);
+      showMissionProblems(prepared.problems, 'La missione non può essere avviata: i dati non sono validi.');
+      return false;
+    }
+    state.quizData = prepared.data;
   } catch (e) {
     console.error('Impossibile caricare il file JSON della missione:', e);
     alert('Errore: impossibile caricare il file JSON della missione.');
-    return;
+    return false;
   }
 
   state.missionFile = selectedJson;
@@ -392,6 +493,7 @@ async function startGame() {
   buildGameBoard();
   updatePlayerDisplays();
   updateTurnBanner();
+  return true;
 }
 
 /* ── SCREENS ───────────────────────────────────────────────── */
@@ -1335,22 +1437,29 @@ function disableAnsweredOnBoard() {
   }));
 }
 
-async function resumeSavedGame() {
+function resumeSavedGame() {
+  return guardedStart($('btn-resume'), beginResume);
+}
+
+async function beginResume() {
   const save = readSave();
-  if (!save) { renderResumeBox(); return; }
-  const btn = $('btn-resume');
-  if (btn) btn.disabled = true;
+  if (!save) { renderResumeBox(); return false; }
 
   let data;
   try {
     const res = await fetch(save.missionFile);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    data = ensureUniqueCategoryIds(await res.json());
+    const prepared = prepareMissionData(await res.json());
+    if (prepared.problems.length) {
+      console.error('Missione salvata non valida:', prepared.problems);
+      showMissionProblems(prepared.problems, 'La partita salvata non può essere ripresa: i dati della missione non sono validi.');
+      return false;
+    }
+    data = prepared.data;
   } catch (e) {
     console.error('Impossibile caricare la missione salvata:', e);
     alert('Impossibile caricare la missione della partita salvata.');
-    if (btn) btn.disabled = false;
-    return;
+    return false;
   }
 
   // Le categorie si ritrovano per id: se la missione è cambiata dopo il salvataggio non si può riprendere
@@ -1366,8 +1475,7 @@ async function resumeSavedGame() {
   if (queue.some(e => !e.cat)) consistent = false;
   if (!consistent) {
     alert('La missione è stata modificata dopo il salvataggio: la partita non può essere ripresa. Puoi scartarla e iniziarne una nuova.');
-    if (btn) btn.disabled = false;
-    return;
+    return false;
   }
 
   state.quizData       = data;
@@ -1403,6 +1511,7 @@ async function resumeSavedGame() {
     // Ricarica avvenuta tra l'ultima risposta e il cambio schermata: si prosegue da dove era rimasta
     if (checkGameOver()) setTimeout(hasPhase2() ? showPhase1Summary : showGameOver, 800);
   }
+  return true;
 }
 
 /* Ripristina la Fase II: card corrente (saltando quelle già completate) o logo ancora da girare */
