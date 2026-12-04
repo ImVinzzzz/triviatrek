@@ -25,8 +25,36 @@ const sfxWrong     = document.getElementById("sfx-wrong");
 const quizTitleInput  = document.getElementById("quiz-title");
 const quizPrefixInput = document.getElementById("quiz-prefix");
 
-/* Cartella condivisa delle icone di categoria (una sola copia per tutti i quiz) */
-const ICONS_DIR = "/img_quiz/icone/";
+/* Cartella condivisa delle icone di categoria (una sola copia per tutti i quiz).
+   Percorso relativo alla radice del progetto, come tutti gli altri percorsi dei JSON. */
+const ICONS_DIR = "img_quiz/icone/";
+
+/* ── NORMALIZZAZIONE DEI DATI ─────────────────────────────────
+   Formato ufficiale dei JSON: il tipo della materia è solo `type`
+   (normal | riskio | blind | personal), senza il vecchio flag `isRiskio`; i percorsi
+   locali di icone e immagini sono relativi (img_quiz/...), senza "/" iniziale.
+   Gli URL esterni (http/https) non vengono toccati. */
+function normalizeLocalPath(p) {
+  if (typeof p !== "string" || !p) return p;
+  if (/^(https?:)?\/\/|^data:/i.test(p)) return p;
+  return p.replace(/\\/g, "/").replace(/^\/+/, "");
+}
+
+function normalizeQuizData(data) {
+  if (!data || !Array.isArray(data.categories)) return data;
+  data.categories.forEach(cat => {
+    if (!cat.type) cat.type = cat.isRiskio ? "riskio" : "normal";
+    else if (isPersonalType(cat.type)) cat.type = "personal";
+    delete cat.isRiskio;
+    delete cat.isNew;
+    cat.icon = normalizeLocalPath(cat.icon);
+    (cat.questions || []).forEach(q => {
+      delete q.isRiskio;
+      q.image = normalizeLocalPath(q.image);
+    });
+  });
+  return data;
+}
 
 /* Nome file "pulito" a partire dal nome della materia: QO'NOS -> qo-nos */
 function slugify(name) {
@@ -167,7 +195,7 @@ function maxQuestionsFor(cat) {
    Il gioco riconosce le domande dal punteggio, quindi il valore proposto
    non deve coincidere con quello di un'altra domanda della stessa materia. */
 function defaultPointsFor(cat, qi) {
-  const isRiskio = cat && (cat.type === "riskio" || cat.isRiskio);
+  const isRiskio = cat && cat.type === "riskio";
   const table = isRiskio ? [200, 500, 1000, 1500] : [100, 250, 500, 1000];
   let pts = table[qi] !== undefined ? table[qi] : table[table.length - 1];
   const used = (cat && cat.questions ? cat.questions : []).map(q => q.points);
@@ -233,7 +261,7 @@ document.head.appendChild(shakeStyle);
 async function loadDefaultQuizData() {
   try {
     const res = await fetch("data/quiz.json");
-    quizData = await res.json();
+    quizData = normalizeQuizData(await res.json());
     buildEditor();
   } catch (e) {
     // If fetch fails (e.g. opening file directly), start with empty structure
@@ -248,7 +276,7 @@ loadInput.addEventListener("change", e => {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      quizData = JSON.parse(ev.target.result);
+      quizData = normalizeQuizData(JSON.parse(ev.target.result));
       buildEditor();
     } catch (err) {
       alert("Errore: file JSON non valido.");
@@ -477,13 +505,12 @@ function buildTabs() {
       icon: null,
       color: DEFAULT_CAT_COLOR,
       gradient: ["#286e64", "#008080"],
-      isRiskio: false,
       type: "normal",
-      isNew: true,
+      isNew: true, // solo per l'editor: non viene esportato
       questions: [
-        { points: 100, isRiskio: false, text: "Domanda 1", options: ["Opzione A", "Opzione B", "Opzione C"], correct: "A", image: null },
-        { points: 250, isRiskio: false, text: "Domanda 2", options: ["Opzione A", "Opzione B", "Opzione C"], correct: "A", image: null },
-        { points: 500, isRiskio: false, text: "Domanda 3", options: ["Opzione A", "Opzione B", "Opzione C"], correct: "A", image: null }
+        { points: 100, text: "Domanda 1", options: ["Opzione A", "Opzione B", "Opzione C"], correct: "A", image: null },
+        { points: 250, text: "Domanda 2", options: ["Opzione A", "Opzione B", "Opzione C"], correct: "A", image: null },
+        { points: 500, text: "Domanda 3", options: ["Opzione A", "Opzione B", "Opzione C"], correct: "A", image: null }
       ]
     };
     quizData.categories.push(newCat);
@@ -588,8 +615,8 @@ function renderCategory(idx) {
       "<div>" +
         "<span class=\"cat-type-label\">Tipologia domande</span>" +
         "<div class=\"cat-type-container\">" +
-          "<label><input type=\"radio\" name=\"cat-type\" value=\"normal\" " + ((!cat.type || cat.type === "normal") && !cat.isRiskio ? "checked" : "") + "> Normale</label>" +
-          "<label><input type=\"radio\" name=\"cat-type\" value=\"riskio\" " + (cat.type === "riskio" || cat.isRiskio ? "checked" : "") + "> Riskio!</label>" +
+          "<label><input type=\"radio\" name=\"cat-type\" value=\"normal\" " + (!cat.type || cat.type === "normal" ? "checked" : "") + "> Normale</label>" +
+          "<label><input type=\"radio\" name=\"cat-type\" value=\"riskio\" " + (cat.type === "riskio" ? "checked" : "") + "> Riskio!</label>" +
           "<label><input type=\"radio\" name=\"cat-type\" value=\"blind\" " + (cat.type === "blind" ? "checked" : "") + "> Blind</label>" +
           "<label><input type=\"radio\" name=\"cat-type\" value=\"personal\" " + (cat.type === "personal" || cat.type === "personal-topic" || cat.type === "personalTopic" ? "checked" : "") + "> Personal Topic</label>" +
         "</div>" +
@@ -721,7 +748,6 @@ function renderCategory(idx) {
           const prevRadio = Array.from(typeRadios).find(r => r.value === prevType);
           if (prevRadio) prevRadio.checked = true;
           cat.type = prevType;
-          cat.isRiskio = (prevType === "riskio");
           return;
         }
         saveCategoryFromForm(idx);
@@ -730,7 +756,6 @@ function renderCategory(idx) {
 
       committedType = radio.value;
       cat.type = radio.value;
-      cat.isRiskio = (radio.value === "riskio");
       subtitleRow.classList.toggle("hidden", !isPersonalType(cat.type));
       refreshIconPreview();
 
@@ -895,7 +920,6 @@ function saveCategoryFromForm(idx) {
   const activeTypeRadio = document.querySelector("input[name=\"cat-type\"]:checked");
   if (activeTypeRadio) {
     cat.type = activeTypeRadio.value;
-    cat.isRiskio = (activeTypeRadio.value === "riskio");
   }
 
   const activeCatIcon = document.getElementById("active-cat-icon");
@@ -1046,7 +1070,9 @@ exportBtn.addEventListener("click", (e) => {
     if (quizPrefixInput) quizData.imagePrefix = quizPrefixInput.value.trim();
   }
 
-  const json = JSON.stringify(quizData, null, 2);
+  // Formato ufficiale: solo `type` e percorsi relativi; i flag interni dell'editor (isNew) non si esportano
+  normalizeQuizData(quizData);
+  const json = JSON.stringify(quizData, (key, value) => key === "isNew" ? undefined : value, 2);
   const blob = new Blob([json], { type: "application/json" });
   const url  = URL.createObjectURL(blob);
   

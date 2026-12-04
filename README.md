@@ -37,6 +37,8 @@ triviatrek/
 │   │   ├── comando.svg, scienza.svg, tattica.svg, afrodite.svg, …
 │   └── <nome-quiz>/        ← Solo le immagini delle domande di quel quiz (es. afrodite2/)
 │
+├── _archivio/              ← Immagini non più usate, solo in locale (escluso da Git e Vercel)
+│
 └── sfx/
     ├── intro.mp3           ← Audio schermata iniziale
     ├── theme.mp3           ← Musica di gioco (loop)
@@ -69,7 +71,7 @@ python3 -m http.server 8080
 - Password di accesso: **1863**
 - Carica il JSON della missione (da `data/`) con "CARICA JSON"; all'apertura l'editor carica `data/quiz.json`
 - Modifica le domande nelle schede per materia
-- Clicca **ESPORTA DATI** per scaricare il JSON aggiornato
+- Clicca **ESPORTA DATI** per scaricare il JSON aggiornato; l'editor lo scrive sempre nel formato ufficiale (vedi «Formato dei JSON»), anche se il file caricato era in un formato precedente
 - Sostituisci il file nella cartella `data/` del progetto (le missioni nel menu sono elencate in `missions.js` con percorso `data/<nome>.json`)
 
 ---
@@ -87,10 +89,10 @@ L'elenco `MISSIONS` in `missions.js` alimenta il menu della schermata iniziale; 
 Tutte le icone di categoria stanno in **`img_quiz/icone/`**, con un nome parlante e univoco (`comando.svg`, `tattica.svg`, `afrodite.svg`, …). Più quiz possono usare la stessa icona: nel JSON il percorso è sempre
 
 ```json
-"icon": "/img_quiz/icone/comando.svg"
+"icon": "img_quiz/icone/comando.svg"
 ```
 
-Nell'editor il percorso di default di una nuova materia è `/img_quiz/icone/<nome-materia>.svg` (es. "Cultura Generale" → `cultura-generale.svg`, "Qo'Nos" → `qo-nos.svg`); accanto al campo c'è l'anteprima, con bordo rosso tratteggiato se il file non esiste. Per usare un'icona esistente con un nome diverso dalla materia basta scrivere il percorso a mano (es. la materia "COMANDO E NAVIGAZIONE" usa `comando.svg`).
+Nell'editor il percorso di default di una nuova materia è `img_quiz/icone/<nome-materia>.svg` (es. "Cultura Generale" → `cultura-generale.svg`, "Qo'Nos" → `qo-nos.svg`); accanto al campo c'è l'anteprima, con bordo rosso tratteggiato se il file non esiste. Per usare un'icona esistente con un nome diverso dalla materia basta scrivere il percorso a mano (es. la materia "COMANDO E NAVIGAZIONE" usa `comando.svg`).
 Consigliato: SVG monocromatici su sfondo trasparente (vengono resi in bianco sul tabellone).
 
 ### Colore delle materie
@@ -105,7 +107,19 @@ Nel JSON esportato la materia contiene sia il colore base sia il gradiente già 
 
 Per aggiungere un colore alla griglia basta una nuova riga nella costante `CATEGORY_PALETTE` di `editor.js`.
 
-Icone disponibili: `afrodite`, `armi`, `comando`, `cultura-generale`, `ferenginar`, `gossip`, `hot`, `il-dominio`, `ingegneria`, `medicina`, `mirror-mirror`, `navispaziali`, `qcontinuum`, `qo-nos`, `riskio`, `romulus`, `scienza`, `tattica`, `top-secret`, `trappolone-1`, `trappolone-2`, `vulcano`.
+Icone disponibili: `afrodite`, `armi`, `breen`, `comando`, `cultura-generale`, `ferenginar`, `gossip`, `hot`, `il-dominio`, `ingegneria`, `medicina`, `mirror-mirror`, `navispaziali`, `qcontinuum`, `qo-nos`, `riskio`, `romulus`, `scienza`, `tattica`, `top-secret`, `trappolone-1`, `trappolone-2`, `vulcano`.
+
+### Formato dei JSON
+Tutti i file in `data/` seguono lo stesso formato, e l'editor lo scrive in esportazione:
+
+- **Tipo della materia: solo `type`** (`normal`, `riskio`, `blind` o `personal`). Il vecchio flag booleano `isRiskio` non si usa più, né sulle materie né sulle domande (`script.js` lo capisce ancora, per aprire JSON molto vecchi).
+- **Percorsi locali relativi alla radice del progetto**, senza `/` iniziale: `img_quiz/icone/comando.svg`, `img_quiz/afrodite2/picard.jpg`. Così il gioco funziona anche se pubblicato in una sottocartella. Gli URL esterni (`https://…`) restano com'erano.
+- Nessun flag interno dell'editor: `isNew` non viene esportato.
+
+Se carichi nell'editor un JSON in formato precedente (con `isRiskio`, percorsi con `/` iniziale o `isNew`), lo normalizza subito e lo esporta pulito. Alcune immagini della demo `quiz.json` sono condivise con `afrodite-2.json` (`img_quiz/afrodite2/`); le tre immagini solo sue stanno in `img_quiz/quiz/`.
+
+### Archivio delle immagini non usate
+`_archivio/` (nella radice, **solo in locale**: è in `.gitignore` e `.vercelignore`, quindi non finisce su GitHub né su Vercel) contiene le immagini di `img_quiz/` che nessun JSON usa più, con lo stesso percorso di prima: per riusarne una basta rimetterla al suo posto (es. `_archivio/img_quiz/riker.jpg` → `img_quiz/riker.jpg`). Si può cancellare l'intera cartella quando vuoi.
 
 ### Cambiare il logo
 Sostituisci `img/logo.svg` con il tuo logo. Viene usato sia nell'header fisso
