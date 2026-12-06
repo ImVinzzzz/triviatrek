@@ -441,3 +441,11 @@ La numerazione è quella della tabella dell'analisi (nella chat del 3 dicembre);
 
 ### Prove (Playwright, cartella di prova fuori dal progetto, missione di 3 materie)
 Primo clic = riga arancione senza punti; secondo clic su un'altra riga = arancione spostato; conferma = verde e punti assegnati una sola volta; tasti `A`/`B` due volte; Jolly che elimina la riga evidenziata; Fase II con due card da 4 su 4: popup ancora presente dopo 6 s, un clic porta alla card successiva, sull'ultima card il popup resta e `Invio` porta alla schermata finale con i punteggi giusti (500+1000+1500+2000+500 di bonus); nessun errore JS. Non provate: telefono (tocco) e ricarica con bonus in sospeso.
+
+## 23. Aggiornamento del 6 dicembre 2026: setup su due colonne (desktop)
+- **Richiesta**: nella visualizzazione desktop, lista dei concorrenti e lista dei Personal Topic su due colonne, in orizzontale (dispari a sinistra, pari a destra).
+- `style.css`: blocco `@media (min-width: 801px)` dopo le regole di `.players-dup-msg` (deve stare dopo le regole base di `.name-inputs-container`, altrimenti viene sovrascritto). Popup di setup largo al massimo 860px (prima 640px); griglia a due colonne per `.name-inputs-container` e `.phase2-setup-hint:not(.hidden)`; intestazione e messaggio del riquadro Fase II a tutta larghezza.
+- Nessuna modifica a `script.js` e `index.html`; regolamento in-game invariato (cambia solo l'impaginazione). `README.md` aggiornato.
+- L'elenco dei topic segue l'ordine del JSON, non quello dei concorrenti.
+- Prove (Playwright, missione fittizia con i nomi dei topic): 1898x1041 con 5, 1366x768 e 820x900 con 6, 390x844 con 5 (una colonna); nessun errore JS.
+- **Da controllare**: `missions.js` punta a `data/topic2.json` (Dicembre 2026), che non è presente nella cartella locale.

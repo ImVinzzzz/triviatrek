@@ -687,6 +687,26 @@ body::after {
 }
 .players-dup-msg.hidden { display: none; }
 
+/* Setup su desktop: popup più largo, nominativi e Personal Topic su due colonne.
+   L'ordine è per riga (1-2, 3-4, 5-6): i dispari stanno a sinistra, i pari a destra.
+   :not(.hidden) serve a non far ricomparire il riquadro della Fase II quando è nascosto. */
+@media (min-width: 801px) {
+  #popup-players .lcars-popup { max-width: 860px; }
+  .name-inputs-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  .player-name-input { min-width: 0; }
+  .phase2-setup-hint:not(.hidden) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    align-content: start;
+  }
+  .p2h-head, .p2h-msg { grid-column: 1 / -1; }
+}
+
 .engage-btn {
   width: 100%;
   padding: 16px;
