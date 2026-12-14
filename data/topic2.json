@@ -39,10 +39,12 @@
             "Ch'thaohrass",
             "R'uustai"
           ],
-          "correct": "A"
+          "correct": "A",
+          "image": "img_quiz/topic2/andoria3.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#324696"
     },
     {
       "id": "bajor",
@@ -87,15 +89,16 @@
           "image": "https://static0.srcdn.com/wordpress/wp-content/uploads/2023/03/star-trek-ds9-best-kira-episodes-duet.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#c87828"
     },
     {
       "id": "betazed",
       "name": "BETAZED",
       "icon": "img_quiz/icone/betazed.svg",
       "gradient": [
-        "#803c64",
-        "#b44b82"
+        "#1e3280",
+        "#324696"
       ],
       "questions": [
         {
@@ -117,7 +120,8 @@
             "A Thomas O’Malley",
             "A Wyatt Miller"
           ],
-          "correct": "C"
+          "correct": "C",
+          "image": "img_quiz/topic2/betazed2.jpg"
         },
         {
           "points": 500,
@@ -131,7 +135,8 @@
           "image": "https://www.giantfreakinrobot.com/wp-content/uploads/2023/02/lwaxana_troi_-majel-barrett-star-trek-1536x864.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#324696"
     },
     {
       "id": "borg",
@@ -176,7 +181,8 @@
           "image": "https://tse2.mm.bing.net/th/id/OIP.QeN4ji2l9BA31guLW7BEsQHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#647d6e"
     },
     {
       "id": "breen",
@@ -221,7 +227,8 @@
           "image": "https://static0.gamerantimages.com/wordpress/wp-content/uploads/2023/01/star-trek-breen.jpeg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#008080"
     },
     {
       "id": "cardassia",
@@ -266,7 +273,8 @@
           "image": "https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/star-trek-deep-space-nine-elim-garak-1.jpeg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#e61e1e"
     },
     {
       "id": "dominio",
@@ -311,15 +319,16 @@
           "image": "https://static0.gamerantimages.com/wordpress/wp-content/uploads/2023/05/star-trek-ds9-founders-homeworld.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#ff9900"
     },
     {
       "id": "ferengi",
       "name": "FERENGI",
       "icon": "img_quiz/icone/ferenginar.svg",
       "gradient": [
-        "#008037",
-        "#2bc520"
+        "#006432",
+        "#009646"
       ],
       "questions": [
         {
@@ -356,7 +365,8 @@
           "image": "https://pbs.twimg.com/media/GX2Zx8iW4AAYq29.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#009646"
     },
     {
       "id": "tellariti",
@@ -401,7 +411,8 @@
           "image": "https://www.pogdesign.co.uk/cat/imgs/episodes/Star-Trek-Enterprise/Star-Trek-Enterprise-S04E12-ac05c918650c78bef6560e0ae0e6c8e3-full.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#ffc800"
     },
     {
       "id": "trek-ology-1",
@@ -420,7 +431,8 @@
             "Un guerriero klingon di DIS.",
             "Un Wookiee di SW."
           ],
-          "correct": "B"
+          "correct": "B",
+          "image": "img_quiz/topic2/trek-ology-i1.jpg"
         },
         {
           "points": 250,
@@ -445,7 +457,8 @@
           "image": "https://gizmodo.com/app/uploads/2025/12/star-trek-khitomer-conference.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#7846c8"
     },
     {
       "id": "trek-ology-2",
@@ -490,7 +503,8 @@
           "image": "https://assets-prd.ignimgs.com/2023/09/08/voyager-3-1694211565518.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#7846c8"
     },
     {
       "id": "trek-ology-3",
@@ -535,7 +549,8 @@
           "image": "https://www.ex-astris-scientia.org/scans/other/phoenix1.jpg"
         }
       ],
-      "type": "normal"
+      "type": "normal",
+      "color": "#7846c8"
     },
     {
       "id": "materia_1791790176437",
@@ -592,15 +607,16 @@
           "image": "https://images.prismic.io/star-trek-untold/NGZlMTMzMTktZTEwZS00ZmU1LThjZWYtZjZiZDQ0NGZkNWVj_realm_of_fear_1_thumb.jpg"
         }
       ],
-      "subtitle": "Reginald Barclay"
+      "subtitle": "Reginald Barclay",
+      "color": "#e61e1e"
     },
     {
       "id": "materia_1794326100000",
       "name": "RENZI",
       "icon": "https://ussafrodite.vercel.app/assets/img/crew/renzi_l.jpg",
       "gradient": [
-        "#008080",
-        "#005f5f"
+        "#286e64",
+        "#008080"
       ],
       "type": "personal",
       "questions": [
@@ -649,15 +665,16 @@
           "image": "https://www.giantfreakinrobot.com/wp-content/uploads/2023/03/jonathan-frakes-star-trek-deep-space-nine-9-defiant-thomas-riker-e1694464233717.jpg"
         }
       ],
-      "subtitle": "William T. Riker"
+      "subtitle": "William T. Riker",
+      "color": "#008080"
     },
     {
       "id": "materia_1791790261968",
       "name": "T'MIK",
       "icon": "https://ussafrodite.vercel.app/assets/img/crew/tmik_l.jpg",
       "gradient": [
-        "#008080",
-        "#005f5f"
+        "#286e64",
+        "#008080"
       ],
       "type": "personal",
       "questions": [
@@ -706,15 +723,16 @@
           "image": "https://legendary-digital-network-assets.s3.amazonaws.com/wp-content/uploads/2019/07/13092936/Star-Trek-All-Our-Yesterdays-5.jpg"
         }
       ],
-      "subtitle": "Spock"
+      "subtitle": "Spock",
+      "color": "#008080"
     },
     {
       "id": "materia_1793918400000",
       "name": "VAN BAJARK",
       "icon": "https://ussafrodite.vercel.app/assets/img/crew/vanbajark_l.jpg",
       "gradient": [
-        "#008080",
-        "#005f5f"
+        "#286e64",
+        "#008080"
       ],
       "type": "personal",
       "questions": [
@@ -763,15 +781,16 @@
           "image": "https://www.letswatchstartrek.com/wp-content/uploads/2015/03/107-1024x774.png"
         }
       ],
-      "subtitle": "USS Prometheus"
+      "subtitle": "USS Prometheus",
+      "color": "#008080"
     },
     {
       "id": "materia_1794233580000",
       "name": "RAEL",
       "icon": "https://ussafrodite.vercel.app/assets/img/crew/rael_l.jpg",
       "gradient": [
-        "#BEBE00",
-        "#FFC800"
+        "#bebe00",
+        "#ffc800"
       ],
       "type": "personal",
       "questions": [
@@ -820,7 +839,8 @@
           "image": "https://images.prismic.io/star-trek-untold/8691f540-c3a1-48af-9a56-236d65b4f9d3_face-of-the-enemy-hd-027.jpeg"
         }
       ],
-      "subtitle": "Romulus"
+      "subtitle": "Romulus",
+      "color": "#ffc800"
     }
   ],
   "title": "Topic2",
