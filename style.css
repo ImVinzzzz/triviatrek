@@ -40,6 +40,12 @@
   --header-h:    58px;
   --sidebar-w:   170px;
   --radius:      14px;
+
+  /* Materia esaurita (tutte le domande giocate): intensità dell'oscuramento della card.
+     --cat-done-opacity: 1 = nessuna trasparenza, 0 = invisibile (più basso = più oscurata)
+     --cat-done-gray:    0 = colori originali, 1 = completamente in bianco e nero */
+  --cat-done-opacity: 0.35;
+  --cat-done-gray:    0.8;
 }
 
 /* ── FOCUS DA TASTIERA ─────────────────────────────────────── */
@@ -893,10 +899,19 @@ body::after {
   min-height: 150px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.15s;
+  transition: transform 0.15s, opacity 0.6s ease, filter 0.6s ease;
 }
 
 .cat-card:hover { transform: scale(1.01); }
+
+/* Materia esaurita: la card si oscura (vedi --cat-done-opacity e --cat-done-gray in :root) */
+.cat-card.cat-card-done {
+  opacity: var(--cat-done-opacity);
+  filter: grayscale(var(--cat-done-gray));
+}
+.cat-card.cat-card-done:hover { transform: none; }
+/* I pulsanti sono già sbiaditi di loro: dentro una card oscurata non si sbiadiscono una seconda volta */
+.cat-card.cat-card-done .point-btn:disabled { opacity: 0.7; }
 
 /* Card larga ("wide": true nel JSON della materia): occupa l'intera riga del tabellone
    (3 colonne su desktop, 2 su tablet/mobile, 1 sotto i 420 px). Icona e nome a sinistra,

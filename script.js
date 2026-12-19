@@ -753,6 +753,7 @@ function getCategoryType(cat) {
 function buildCategoryCard(cat) {
   const card = document.createElement('div');
   card.className = 'cat-card';
+  card.dataset.catId = cat.id;
   const categoryType = getCategoryType(cat);
   const isPersonalTopic = categoryType === 'personal';
   if (isPersonalTopic) card.classList.add('personal-topic-card');
@@ -803,7 +804,24 @@ function buildCategoryCard(cat) {
 
   card.appendChild(header);
   card.appendChild(pointsRow);
+  // Se la materia è già esaurita (ripresa di una partita salvata) la card nasce oscurata
+  card.classList.toggle('cat-card-done', isCategoryExhausted(cat));
   return card;
+}
+
+/* ── MATERIA ESAURITA ───────────────────────────────────────── */
+/* Una materia è esaurita quando tutte le sue domande sono state giocate: i pulsanti dei punti
+   si disattivano uno a uno e, all'ultima domanda, l'intera card si oscura (classe .cat-card-done,
+   vedi style.css: l'intensità si regola con --cat-done-opacity e --cat-done-gray). */
+function isCategoryExhausted(cat) {
+  return !!cat && cat.questions.length > 0 && cat.questions.every((q, qi) => isAnswered(cat, qi));
+}
+
+function updateCategoryCardState(cat) {
+  if (!cat) return;
+  document.querySelectorAll('#categories-grid .cat-card').forEach(card => {
+    if (card.dataset.catId === cat.id) card.classList.toggle('cat-card-done', isCategoryExhausted(cat));
+  });
 }
 
 /* ── CHIAVI DELLE DOMANDE ───────────────────────────────────── */
@@ -1094,6 +1112,7 @@ function handleAnswer(chosen) {
   state.players[state.currentIndex].questionsCount = (state.players[state.currentIndex].questionsCount || 0) + 1;
 
   // Mark question as answered
+  const answeredCatId = state.currentCatId;
   state.answered[answerKey(state.currentCatId, state.currentQIndex)] = true;
 
   // Update UI
@@ -1118,6 +1137,9 @@ function handleAnswer(chosen) {
     popupEl.classList.remove('blind-correct-popup', 'blind-wrong-popup');
     updateTurnBanner();
     updatePlayerDisplays();
+
+    // Se era l'ultima domanda della materia, oscura anche la card sul tabellone
+    updateCategoryCardState(getBoardCategories().find(c => c.id === answeredCatId));
 
     if (state.phase === 2) {
       onPhase2AnswerDone();

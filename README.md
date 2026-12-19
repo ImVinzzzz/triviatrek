@@ -267,6 +267,17 @@ Nel caso in cui il numero totale di domande sul tabellone non sia perfettamente 
 Per garantire la massima equità:
 - A fine partita (oppure, se il quiz prevede la Fase II, al termine della Fase I, prima della classifica provvisoria), a ogni concorrente che ha risposto a una domanda in meno rispetto al massimo viene assegnato un **bonus automatico di +250 punti** per ciascun turno mancante. Il bonus viene calcolato una sola volta e mostrato nella classifica provvisoria.
 
+### Materia esaurita sul tabellone (Fase I)
+Quando in una materia sono state giocate **tutte** le domande, oltre a disattivarsi i pulsanti dei punti si **oscura l'intera card**: diventa semitrasparente e virata al grigio. L'effetto parte alla chiusura del popup dell'ultima domanda (con una dissolvenza di 0,6 secondi) e, riprendendo una partita salvata, le materie già esaurite ricompaiono oscurate.
+
+**Come regolare l'effetto a mano**: in `style.css`, nel blocco `:root` all'inizio del file (subito dopo `--radius`), ci sono due parametri:
+- `--cat-done-opacity: 0.35;` trasparenza della card esaurita. `1` = nessuna trasparenza, `0` = card invisibile. Più il valore è **basso**, più la card è oscurata.
+- `--cat-done-gray: 0.8;` quanto la card perde colore. `0` = colori originali, `1` = bianco e nero completo.
+
+Durata della dissolvenza: `transition: transform 0.15s, opacity 0.6s ease, filter 0.6s ease;` nella regola `.cat-card`.
+
+Implementazione: `isCategoryExhausted()` e `updateCategoryCardState()` in `script.js` (la card riceve la classe `cat-card-done`, e `data-cat-id` con l'id della materia); regola `.cat-card.cat-card-done` in `style.css`. Le card dei Personal Topic della Fase II non sono interessate (non stanno sul tabellone).
+
 ### Salvataggio automatico della partita
 Dopo ogni risposta, e a ogni cambio di fase (classifica provvisoria, Fase II, card successiva), lo stato della partita viene salvato nel `localStorage` del browser (chiave `triviatrek.save.v1`, formato 2): giocatori e punteggi, turno, domande già giocate, Jolly usati, bonus già assegnati e, in Fase II, la card corrente. Una ricarica accidentale o la chiusura della scheda non azzerano più la partita.
 
