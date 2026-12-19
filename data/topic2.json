@@ -14,7 +14,7 @@
           "text": "In “Star Trek Generazioni” un ufficiale dell'Enterprise si ritrova in un Natale in famiglia idealizzato, con tanto di albero e regali, circondato da figli mai avuti e da una moglie affettuosa. Di chi si tratta?",
           "options": [
             "William T. Riker (che si è rasato a zero per l'occasione).",
-            "Jean-Luc Picard (Sempre in mezzo come il prezzemolo).",
+            "Jean-Luc Picard (sempre in mezzo come il prezzemolo).",
             "Geordi La Forge (che si è lavato con la candeggina)."
           ],
           "correct": "B",
@@ -22,9 +22,9 @@
         },
         {
           "points": 250,
-          "text": "In TNG 4x13 “Devil's Due”, Data interpreta un personaggio dal “Canto di Natale” di Dickens. Quale?",
+          "text": "In TNG 4x13 “Devil's Due”, Data interpreta un personaggio dal “Canto di Natale” di Dickens. Chi?",
           "options": [
-            "Spirito del Natale presente",
+            "Lo Spirito del Natale presente",
             "Jacob Marley",
             "Ebenezer Scrooge"
           ],
