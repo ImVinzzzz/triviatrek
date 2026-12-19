@@ -1776,6 +1776,87 @@ body::after {
   cursor: pointer;
 }
 
+.wide-row { margin: 14px 0 4px; }
+.wide-row.hidden { display: none; }
+
+/* Anteprima del tabellone nell'editor: stessa griglia a 3 colonne del gioco, solo colore e icona */
+.board-preview {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.board-preview > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+.board-preview > summary::-webkit-details-marker { display: none; }
+.board-preview > summary::after {
+  content: "\25BE";
+  margin-left: auto;
+  color: var(--text-dim);
+  transition: transform 0.2s;
+}
+.board-preview:not([open]) > summary::after { transform: rotate(-90deg); }
+
+.board-preview-count { font-weight: 400; letter-spacing: 1px; color: var(--text-dim); }
+
+.board-preview-body { padding: 0 20px 16px; }
+
+.board-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.bp-card {
+  height: 52px;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.bp-card.wide { grid-column: 1 / -1; }
+.bp-card:hover { filter: brightness(1.15); }
+.bp-card.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(255,215,0,0.35);
+}
+
+/* Come nel gioco: icone bianche */
+.bp-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  opacity: 0.85;
+  filter: brightness(0) invert(1);
+}
+.bp-icon-fallback { font-size: 1.1rem; color: rgba(255,255,255,0.7); }
+
+.board-preview-hint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+}
+
 .suggestion-text {
   font-size: 0.72rem;
   color: var(--orange);

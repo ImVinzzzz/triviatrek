@@ -547,6 +547,81 @@ function buildTabs() {
   });
   catTabsEl.appendChild(addTab);
   updateExportButtonState();
+  renderBoardPreview();
+}
+
+/* ── ANTEPRIMA DEL TABELLONE ───────────────────────────────────
+   Mostra come stanno le card nel tabellone di Fase I: stessa griglia a 3 colonne del gioco,
+   solo colore (gradiente) e icona. Le materie "wide" occupano l'intera riga; i Personal Topic
+   (Fase II) non compaiono. Si ridisegna solo se qualcosa di visibile è cambiato. */
+const BOARD_PREVIEW_COLUMNS = 3;
+const boardPreviewGrid  = document.getElementById("board-preview-grid");
+const boardPreviewCount = document.getElementById("board-preview-count");
+let boardPreviewSig = "";
+
+function previewGradientOf(cat) {
+  return Array.isArray(cat.gradient) && cat.gradient.length >= 2
+    ? cat.gradient
+    : deriveGradient(baseColorOf(cat));
+}
+
+function renderBoardPreview() {
+  if (!boardPreviewGrid) return;
+  const cats = (quizData && quizData.categories) || [];
+  const board = [];
+  cats.forEach((cat, idx) => {
+    if (!isPersonalType(cat.type)) board.push({ cat, idx });
+  });
+
+  const sig = JSON.stringify(board.map(({ cat, idx }) =>
+    [idx, idx === activeCatIdx, previewGradientOf(cat), cat.icon || defaultIconPath(cat.name), cat.wide === true]));
+  if (sig === boardPreviewSig) return;
+  boardPreviewSig = sig;
+
+  boardPreviewGrid.innerHTML = "";
+  let rows = 0, col = 0;
+  board.forEach(({ cat, idx }) => {
+    const wide = cat.wide === true;
+    // Conteggio righe: una card larga chiude la riga in corso e ne occupa una intera
+    if (wide) { if (col > 0) rows++; rows++; col = 0; }
+    else { if (col === 0) rows++; col = (col + 1) % BOARD_PREVIEW_COLUMNS; }
+
+    const g = previewGradientOf(cat);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "bp-card" + (wide ? " wide" : "") + (idx === activeCatIdx ? " active" : "");
+    card.style.background = "linear-gradient(135deg, " + g[0] + ", " + g[1] + ")";
+    card.title = cat.name || "";                       // il nome non è scritto sulla card, solo nel suggerimento
+    card.setAttribute("aria-label", "Modifica la materia " + (cat.name || ""));
+
+    const showFallback = () => {
+      img.remove();
+      const fb = document.createElement("i");
+      fb.className = "fa-solid fa-star bp-icon-fallback";
+      card.appendChild(fb);
+    };
+    const img = document.createElement("img");
+    img.className = "bp-icon";
+    img.alt = "";
+    img.addEventListener("error", showFallback);
+    img.src = cat.icon || defaultIconPath(cat.name);
+    card.appendChild(img);
+
+    card.addEventListener("click", () => {
+      if (idx === activeCatIdx) return;
+      saveCategoryFromForm(activeCatIdx);
+      activeCatIdx = idx;
+      buildTabs();
+      renderCategory(idx);
+    });
+    boardPreviewGrid.appendChild(card);
+  });
+
+  if (boardPreviewCount) {
+    boardPreviewCount.textContent = board.length
+      ? "· " + board.length + (board.length === 1 ? " materia · " : " materie · ") + rows + (rows === 1 ? " riga" : " righe")
+      : "";
+  }
 }
 
 function renderCategory(idx) {
@@ -621,6 +696,12 @@ function renderCategory(idx) {
         "</div>" +
       "</div>" +
     "</div>" +
+    "<div class=\"form-row-checkbox wide-row" + (catIsPersonal ? " hidden" : "") + "\">" +
+      "<label style=\"display:flex;align-items:center;gap:10px;cursor:pointer\">" +
+        "<input type=\"checkbox\" id=\"active-cat-wide\"" + (cat.wide === true ? " checked" : "") + ">" +
+        "<span>Card larga: occupa tutta la riga del tabellone (3 colonne)</span>" +
+      "</label>" +
+    "</div>" +
     "<div class=\"category-settings-bottom\">" +
       "<div>" +
         "<span class=\"cat-type-label\">Tipologia domande</span>" +
@@ -643,6 +724,7 @@ function renderCategory(idx) {
   const iconPreview = settingsCard.querySelector("#active-cat-icon-preview");
   const resetIconBtn = settingsCard.querySelector(".reset-icon-btn");
   const subtitleRow = settingsCard.querySelector(".subtitle-row");
+  const wideRow = settingsCard.querySelector(".wide-row");
 
   // Anteprima dell'icona: bordo rosso tratteggiato se il file non esiste
   const refreshIconPreview = () => {
@@ -767,6 +849,8 @@ function renderCategory(idx) {
       committedType = radio.value;
       cat.type = radio.value;
       subtitleRow.classList.toggle("hidden", !isPersonalType(cat.type));
+      // I Personal Topic non stanno sul tabellone di Fase I: l'opzione "card larga" non li riguarda
+      wideRow.classList.toggle("hidden", isPersonalType(cat.type));
       refreshIconPreview();
 
       // Cambia il numero massimo di domande: ridisegna per mostrare/nascondere "Aggiungi Domanda"
@@ -940,6 +1024,11 @@ function saveCategoryFromForm(idx) {
   if (activeCatSubtitle) {
     const sub = activeCatSubtitle.value.trim();
     if (sub) cat.subtitle = sub; else delete cat.subtitle;
+  }
+  const wideInput = document.getElementById("active-cat-wide");
+  if (wideInput) {
+    // Campo facoltativo: presente solo se attivo ("wide": true), così i JSON esistenti restano invariati
+    if (wideInput.checked) cat.wide = true; else delete cat.wide;
   }
   const colorInput = document.getElementById("active-cat-color");
   if (colorInput) {
@@ -1212,6 +1301,7 @@ if (resetPathsBtn) {
 
       renderCategory(activeCatIdx);
       updateExportButtonState();
+      renderBoardPreview();
       
       document.querySelectorAll(".validation-error").forEach((el) => {
         el.classList.remove("validation-error");
@@ -1227,10 +1317,12 @@ if (editorApp) {
   editorApp.addEventListener("input", () => {
     saveCategoryFromForm(activeCatIdx);
     updateExportButtonState();
+    renderBoardPreview();
   });
   editorApp.addEventListener("change", () => {
     saveCategoryFromForm(activeCatIdx);
     updateExportButtonState();
+    renderBoardPreview();
   });
 }
 
