@@ -553,6 +553,59 @@
       "color": "#7846c8"
     },
     {
+      "id": "trek-mas",
+      "name": "TREK-MAS",
+      "icon": "img_quiz/icone/trek-ology.svg",
+      "gradient": [
+        "#b42828",
+        "#e61e1e"
+      ],
+      "questions": [
+        {
+          "points": 100,
+          "text": "In “Star Trek Generazioni” un ufficiale dell'Enterprise si ritrova in un Natale in famiglia idealizzato, con tanto di albero e regali, circondato da figli mai avuti e da una moglie affettuosa. Di chi si tratta?",
+          "options": [
+            "William T. Riker",
+            "Jean-Luc Picard",
+            "Geordi La Forge"
+          ],
+          "correct": "B"
+        },
+        {
+          "points": 250,
+          "text": "In TNG 4x13 “Devil's Due”, Data interpreta un personaggio dal “Canto di Natale” di Dickens. Quale?",
+          "options": [
+            "Spirito del Natale presente",
+            "Jacob Marley",
+            "Ebenezer Scrooge"
+          ],
+          "correct": "C"
+        },
+        {
+          "points": 500,
+          "text": "In quale episodio la Voyager si ritrova tra le decorazioni di un albero di Natale?",
+          "options": [
+            "Death Wish",
+            "The Q and the Grey",
+            "Q2"
+          ],
+          "correct": "A"
+        },
+        {
+          "points": 1000,
+          "text": "In TOS 1x09 “Dagger of the Mind”, in sala teletrasporto Kirk vive un momento di imbarazzo quando una dottoressa della sezione medica gli accenna a un episodio avvenuto al party di Natale nel laboratorio scientifico. Di chi si tratta?",
+          "options": [
+            "Christine Chapel",
+            "Carol Marcus",
+            "Helen Noel"
+          ],
+          "correct": "C"
+        }
+      ],
+      "type": "normal",
+      "color": "#e61e1e"
+    },
+    {
       "id": "materia_1791790176437",
       "name": "FRRUUU",
       "icon": "https://ussafrodite.vercel.app/images/crew/frruuu_l.jpg",
