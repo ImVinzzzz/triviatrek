@@ -40,7 +40,7 @@
             "R'uustai"
           ],
           "correct": "A",
-          "image": "img_quiz/topic2/andoria3.jpg"
+          "image": "https://tse4.mm.bing.net/th/id/OIP.oZD5AG7fdHOf0yB_V47kBwHaFU?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
         }
       ],
       "type": "normal",
@@ -116,12 +116,12 @@
           "points": 250,
           "text": "In “Haven”, veniamo a sapere che i genitori di Deanna Troi l'hanno promessa in sposa a un umano. Come si chiama?",
           "options": [
-            "A William T. Riker",
-            "A Thomas O’Malley",
-            "A Wyatt Miller"
+            "William T. Riker",
+            "Thomas O’Malley",
+            "Wyatt Miller"
           ],
           "correct": "C",
-          "image": "img_quiz/topic2/betazed2.jpg"
+          "image": "https://static0.srcdn.com/wordpress/wp-content/uploads/2023/09/star-trek-tng-haven-lwaxana-troi.jpg"
         },
         {
           "points": 500,
@@ -432,7 +432,7 @@
             "Un Wookiee di SW."
           ],
           "correct": "B",
-          "image": "img_quiz/topic2/trek-ology-i1.jpg"
+          "image": null
         },
         {
           "points": 250,
@@ -555,10 +555,10 @@
     {
       "id": "trek-mas",
       "name": "TREK-MAS",
-      "icon": "img_quiz/icone/trek-ology.svg",
+      "icon": "img_quiz/icone/trek-mass.svg",
       "gradient": [
-        "#b42828",
-        "#e61e1e"
+        "#ff0026",
+        "#61000f"
       ],
       "questions": [
         {
@@ -569,7 +569,8 @@
             "Jean-Luc Picard",
             "Geordi La Forge"
           ],
-          "correct": "B"
+          "correct": "B",
+          "image": "https://64.media.tumblr.com/6ae3338df62fc7daba0cbdbdeec386e3/4e52c545b53157e4-eb/s1280x1920/536a3f1cd1ee85ed1a12804bcf6084b2957cc6ee.jpg"
         },
         {
           "points": 250,
@@ -579,7 +580,8 @@
             "Jacob Marley",
             "Ebenezer Scrooge"
           ],
-          "correct": "C"
+          "correct": "C",
+          "image": null
         },
         {
           "points": 500,
@@ -589,7 +591,8 @@
             "The Q and the Grey",
             "Q2"
           ],
-          "correct": "A"
+          "correct": "A",
+          "image": "https://hallmarkstartrekornaments.com/wp-content/uploads/2017/07/img_7553.jpg"
         },
         {
           "points": 1000,
@@ -599,11 +602,12 @@
             "Carol Marcus",
             "Helen Noel"
           ],
-          "correct": "C"
+          "correct": "C",
+          "image": "https://i.pinimg.com/736x/0c/19/67/0c1967afe0a5092957e9237849174b1c.jpg"
         }
       ],
       "type": "normal",
-      "color": "#e61e1e"
+      "color": "#61000f"
     },
     {
       "id": "materia_1791790176437",
