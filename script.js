@@ -756,6 +756,8 @@ function buildCategoryCard(cat) {
   const categoryType = getCategoryType(cat);
   const isPersonalTopic = categoryType === 'personal';
   if (isPersonalTopic) card.classList.add('personal-topic-card');
+  // Card larga: la materia con "wide": true occupa tutta la riga del tabellone (3 colonne su desktop)
+  if (cat.wide === true) card.classList.add('cat-card-wide');
   card.style.background = `linear-gradient(135deg, ${cat.gradient[0]}, ${cat.gradient[1]})`;
 
   // Header with icon + name

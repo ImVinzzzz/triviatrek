@@ -22,7 +22,7 @@ triviatrek/
 ├── missions.js         ← Elenco missioni del menu iniziale
 │
 ├── data/
-│   └── quiz.json, giuliano.json, giuliano2.json, afrodite-2.json, topic1.json  ← Missioni (esportabili dall'editor)
+│   └── quiz.json, giuliano.json, giuliano2.json, afrodite-2.json, topic1.json, topic2.json  ← Missioni (esportabili dall'editor)
 │
 ├── vendor/                 ← Font e icone in locale (nessun CDN): Font Awesome 6.5.1 (solid) e font LCARS
 │   ├── fontawesome/        ← css/ + webfonts/fa-solid-900.woff2
@@ -87,7 +87,7 @@ Salva le immagini nella sottocartella del quiz, `img_quiz/<prefisso>/`, e inseri
 (es: `img_quiz/afrodite2/picard.jpg`). Il campo è opzionale. Il prefisso si imposta nell'editor ("Prefisso Cartella Immagini Domande"). Se in partita un'immagine non si carica (file mancante o link esterno rotto) viene semplicemente nascosta e la domanda resta giocabile.
 
 ### Menu missioni (`missions.js`)
-L'elenco `MISSIONS` in `missions.js` alimenta il menu della schermata iniziale; **la prima voce è quella preselezionata**, quindi conviene tenere in cima la missione da giocare. Ogni voce è `{ name, file }` con `file` = `data/<nome>.json`. Oggi: `Topic1 - Novembre 2026` (`topic1.json`), `Giuliano 2 - la Vendemmia`, `Giuliano`, `Afrodite 2` e, in fondo, `Generico (demo)` (`quiz.json`, domande segnaposto).
+L'elenco `MISSIONS` in `missions.js` alimenta il menu della schermata iniziale; **la prima voce è quella preselezionata**, quindi conviene tenere in cima la missione da giocare. Ogni voce è `{ name, file }` con `file` = `data/<nome>.json`. Oggi: `Topic - Dicembre 2026` (`topic2.json`, preselezionata), `Topic - Novembre 2026` (`topic1.json`), `Giuliano 2 - la Vendemmia`, `Giuliano`, `Afrodite 2` e, in fondo, `Generico (demo)` (`quiz.json`, domande segnaposto).
 
 ### Controlli in esportazione
 Prima di scaricare il JSON l'editor controlla i dati e, se trova problemi, evidenzia in rosso i campi e spiega in un messaggio dove sono (materia e numero di domanda):
@@ -128,6 +128,7 @@ Tutti i file in `data/` seguono lo stesso formato, e l'editor lo scrive in espor
 - **Tipo della materia: solo `type`** (`normal`, `riskio`, `blind` o `personal`). Il vecchio flag booleano `isRiskio` non si usa più, né sulle materie né sulle domande (`script.js` lo capisce ancora, per aprire JSON molto vecchi).
 - **Percorsi locali relativi alla radice del progetto**, senza `/` iniziale: `img_quiz/icone/comando.svg`, `img_quiz/afrodite2/picard.jpg`. Così il gioco funziona anche se pubblicato in una sottocartella. Gli URL esterni (`https://…`) restano com'erano.
 - Nessun flag interno dell'editor: `isNew` non viene esportato.
+- **Card larga: `"wide": true`** (facoltativo, solo sulle materie). La card occupa l'intera riga del tabellone: su desktop copre le 3 colonne, con icona e nome a sinistra e i pulsanti dei punti a destra; su tablet e telefono (2 colonne, o 1 sotto i 420 px) occupa tutta la larghezza con il layout normale. Senza il campo la card resta di una colonna. Nel `topic2.json` lo usa `trek-mas`. Il campo si scrive a mano nel JSON; l'editor lo conserva quando risalva il file, ma non ha ancora un comando per attivarlo. Implementazione: classe `.cat-card-wide` in `style.css`, aggiunta da `buildCategoryCard()` in `script.js`.
 
 Se carichi nell'editor un JSON in formato precedente (con `isRiskio`, percorsi con `/` iniziale o `isNew`), lo normalizza subito e lo esporta pulito. Alcune immagini della demo `quiz.json` sono condivise con `afrodite-2.json` (`img_quiz/afrodite2/`); le tre immagini solo sue stanno in `img_quiz/quiz/`.
 

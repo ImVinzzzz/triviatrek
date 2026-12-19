@@ -898,6 +898,25 @@ body::after {
 
 .cat-card:hover { transform: scale(1.01); }
 
+/* Card larga ("wide": true nel JSON della materia): occupa l'intera riga del tabellone
+   (3 colonne su desktop, 2 su tablet/mobile, 1 sotto i 420 px). Icona e nome a sinistra,
+   pulsanti dei punti a destra. */
+.cat-card-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+}
+
+.cat-card-wide .cat-card-header { flex: 1; }
+
+.cat-card-wide .cat-points-row {
+  flex: 1.5;
+  gap: 10px;
+}
+
+.cat-card-wide .point-btn { padding: 14px 4px; }
+
 .cat-card-header {
   display: flex;
   align-items: center;
@@ -2142,6 +2161,11 @@ body::after {
 
   .cat-card { min-height: 120px; }
   .cat-name { font-size: 1rem; }
+
+  /* Card larga su schermi stretti: torna a icona+nome sopra e pulsanti sotto */
+  .cat-card-wide { flex-direction: column; align-items: stretch; gap: 10px; }
+  .cat-card-wide .cat-points-row { flex: none; gap: 6px; }
+  .cat-card-wide .point-btn { padding: 8px 4px; }
 
   /* Su mobile il tabellone torna a scorrere con la pagina */
   #screen-game { height: auto; min-height: 100vh; }
