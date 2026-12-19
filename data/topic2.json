@@ -843,64 +843,6 @@
       ],
       "subtitle": "USS Prometheus",
       "color": "#008080"
-    },
-    {
-      "id": "materia_1794233580000",
-      "name": "RAEL",
-      "icon": "https://ussafrodite.vercel.app/assets/img/crew/rael_l.jpg",
-      "gradient": [
-        "#bebe00",
-        "#ffc800"
-      ],
-      "type": "personal",
-      "questions": [
-        {
-          "points": 500,
-          "text": "In che anno una supernova distrugge Romulus, evento che Spock tenta invano di impedire con la “materia rossa”?",
-          "options": [
-            "2387",
-            "2379",
-            "2399"
-          ],
-          "correct": "A",
-          "image": "https://static0.gamerantimages.com/wordpress/wp-content/uploads/2023/02/star-trek-romulous-destroyed.jpeg"
-        },
-        {
-          "points": 1000,
-          "text": "Nella seconda parte di “Redemption”, come smaschera Data le navi romulane occultate che riforniscono i Duras?",
-          "options": [
-            "Con un raggio antiprotonico.",
-            "Con un impulso di verterioni.",
-            "Seguendo le tracce residue di tachioni e colpendole con siluri fotonici ad alta energia."
-          ],
-          "correct": "C",
-          "image": "https://i.pinimg.com/originals/da/d1/e3/dad1e385be309a2b494dca7152bf9e3e.jpg"
-        },
-        {
-          "points": 1500,
-          "text": "In “Unification” quale senatore romulano mantiene da anni un dialogo con Spock e lo invita su Romulus?",
-          "options": [
-            "Donatra",
-            "Pardek",
-            "Tomalak"
-          ],
-          "correct": "B",
-          "image": "https://static0.moviewebimages.com/wordpress/wp-content/uploads/2024/11/spock-in-unification.jpg"
-        },
-        {
-          "points": 2000,
-          "text": "In “Face of the Enemy” Troi, alterata chirurgicamente, deve fingersi un'ufficiale del Tal Shiar a bordo del warbird Khazara. Come si chiama il comandante della nave, che disprezza la Tal Shiar perché ha portato via suo padre?",
-          "options": [
-            "Toreth",
-            "N'Vek",
-            "Rakal"
-          ],
-          "correct": "A",
-          "image": "https://images.prismic.io/star-trek-untold/8691f540-c3a1-48af-9a56-236d65b4f9d3_face-of-the-enemy-hd-027.jpeg"
-        }
-      ],
-      "subtitle": "Romulus",
-      "color": "#ffc800"
     }
   ],
   "title": "Topic2",
